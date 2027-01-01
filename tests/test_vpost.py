@@ -25,7 +25,7 @@ class T(unittest.TestCase):
 
     def test_props_frames(self):
         p = render.build_props(OK, [{"file": "s01.wav", "seconds": 1.0}] * 3)
-        self.assertEqual(p["scenes"][0]["frames"], 45)
+        self.assertEqual(p["scenes"][0]["frames"], round((1.0 + render.PAD_SEC) * 30))
 
     def test_export_needs_approval(self):
         with tempfile.TemporaryDirectory() as d:

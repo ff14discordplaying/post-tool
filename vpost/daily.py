@@ -7,7 +7,7 @@ import random
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import config, script as sc
+from . import config, script as sc, tuning
 
 CHANNELS = config.ROOT / "channels"
 STATE = config.STATE_DIR
@@ -86,7 +86,9 @@ def pick_person(ch: dict, history: list, today: date) -> dict:
     limit = today - timedelta(days=ch.get("avoid_repeat_days", 60))
     recent = {h["name"] for h in history if date.fromisoformat(h["date"]) > limit}
     cands = [p for p in pool if p["name"] not in recent] or pool
-    return random.Random(f"{ch['id']}-{today.isoformat()}").choice(cands)
+    w = tuning.weights(ch["id"])   # 先週までの反応で、好きな分野は選ばれやすく、控える分野は選ばれにくく
+    rnd = random.Random(f"{ch['id']}-{today.isoformat()}")
+    return rnd.choices(cands, weights=[w.get(p.get("field"), 1.0) for p in cands])[0]
 
 
 def style_for(ch: dict, person: dict) -> str:
@@ -107,8 +109,9 @@ def make_script(ch: dict, person: dict) -> tuple:
     pf = ch.get("prompt_file")   # チャンネルごとの台本の型。なければ「名言」の型
     template = (CHANNELS / pf).read_text(encoding="utf-8-sig") if pf else PROMPT
     title = ch.get("title_format", "{name}の名言").format(name=person["name"])
+    hints = tuning.hint_block(ch["id"])
     prompt = template.format(theme=ch["theme"], name=person["name"], field=person["field"], title=title,
-                           living_note=note, lo=lo, hi=hi, sec=(sec[0] + sec[1]) // 2)
+                           living_note=note, lo=lo, hi=hi, sec=(sec[0] + sec[1]) // 2) + hints
     model = ch.get("model", "sonnet")
     data = sc.parse_json(sc.call_claude(prompt, model))
     rv = {}

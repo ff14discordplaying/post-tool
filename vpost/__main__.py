@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import aiimage, config, daily, images, posting, readcheck, render as rd, script as sc, voice
+from . import aiimage, config, daily, images, posting, readcheck, render as rd, script as sc, tuning, voice
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -158,6 +158,7 @@ def cmd_daily(a):
         d = posting.auto_publish(j, ch["id"], yt)
         if d["status"] == "published":
             print("公開しました:", d["url"])
+            tuning.record_video(ch["id"], person, today, a.slot, data["title"], d["youtube_id"])
         else:
             print("公開せず保留:", d.get("hold_reason"))
             if config.CLOUD:   # クラウドには保留の動画を残せない: 別の人でやり直す(最大3回)
@@ -172,6 +173,11 @@ def cmd_daily(a):
     for n in notes:
         print("要確認:", n)
     print("見てから: python -m vpost approve", jid)
+
+
+def cmd_weekly(a):
+    """1週間の反応を見て、次の週の台本と話題の選び方を調整する。"""
+    print(tuning.weekly(daily.load_channel(a.channel)))
 
 
 def cmd_yt_auth(a):
@@ -219,6 +225,7 @@ def main(argv=None):
         if name == "approve":
             s.add_argument("--force", action="store_true")
     s = sub.add_parser("yt-auth"); s.add_argument("channel"); s.set_defaults(f=cmd_yt_auth)
+    s = sub.add_parser("weekly"); s.add_argument("channel"); s.set_defaults(f=cmd_weekly)
     s = sub.add_parser("publish"); s.add_argument("id"); s.add_argument("--force", action="store_true")
     s.set_defaults(f=cmd_publish)
     s = sub.add_parser("daily"); s.add_argument("channel"); s.add_argument("--person"); s.add_argument("--slot", default="", choices=["", "pm"])

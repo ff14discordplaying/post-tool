@@ -22,7 +22,9 @@ from . import config
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
-SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+# 投稿(upload)と、自分のチャンネルの数字を読む(analytics.readonly)だけ。消す・書き換える権限は持たない
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/yt-analytics.readonly"
+ANALYTICS_URL = "https://youtubeanalytics.googleapis.com/v2/reports"
 UPLOAD_URL = ("https://www.googleapis.com/upload/youtube/v3/videos"
               "?uploadType=resumable&part=snippet,status")
 SERVICE = "vpost"
@@ -118,6 +120,22 @@ def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) ->
         raise YouTubeError("リフレッシュトークンが返りませんでした")
     import keyring
     keyring.set_password(SERVICE, token_name(channel), tok["refresh_token"])
+
+
+def analytics(channel: str, start: str, end: str, max_results: int = 50) -> list:
+    """自分のチャンネルの、動画ごとの数字(読むだけ)。[{video, views, ...}] を返す。"""
+    q = {"ids": "channel==MINE", "startDate": start, "endDate": end, "dimensions": "video", "sort": "-views",
+         "maxResults": str(max_results),
+         "metrics": "views,averageViewDuration,averageViewPercentage,likes,comments,subscribersGained"}
+    req = urllib.request.Request(ANALYTICS_URL + "?" + urllib.parse.urlencode(q),
+                                 headers={"Authorization": "Bearer " + _access_token(channel)})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"アナリティクスを読めませんでした: {_reason(e)}")
+    cols = [c["name"] for c in data.get("columnHeaders", [])]
+    return [dict(zip(cols, row)) for row in data.get("rows", [])]
 
 
 def _env_refresh(channel: str) -> str:

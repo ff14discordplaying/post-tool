@@ -1,0 +1,72 @@
+name: weekly-review
+
+# 毎週日曜 21:00(日本時間)に、各チャンネルの1週間の反応を見て、次の週の台本と話題の選び方を調整する。
+# 読むだけ(アナリティクスの読み取り権限)。YouTube には何も書かない。
+on:
+  schedule:
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # state/tuning(次の週のひとこと)を保存するため
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [meigen, hakken, zatsugaku, sekai]
+    concurrency:
+      group: weekly-${{ matrix.channel }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 道具を入れる
+        run: |
+          pip install -r requirements.txt
+          npm install -g @anthropic-ai/claude-code
+
+      - name: 1週間の反応を見て、調整する
+        env:
+          VPOST_CLOUD: "1"
+          PYTHONIOENCODING: utf-8
+          CH: ${{ matrix.channel }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_MEIGEN: ${{ secrets.YT_REFRESH_TOKEN_MEIGEN }}
+          YT_REFRESH_TOKEN_HAKKEN: ${{ secrets.YT_REFRESH_TOKEN_HAKKEN }}
+          YT_REFRESH_TOKEN_ZATSUGAKU: ${{ secrets.YT_REFRESH_TOKEN_ZATSUGAKU }}
+          YT_REFRESH_TOKEN_SEKAI: ${{ secrets.YT_REFRESH_TOKEN_SEKAI }}
+          GOOGLE_CLIENT_ID__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_ID__ZATSUGAKU }}
+          GOOGLE_CLIENT_SECRET__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_SECRET__ZATSUGAKU }}
+          GOOGLE_CLIENT_ID__SEKAI: ${{ secrets.GOOGLE_CLIENT_ID__SEKAI }}
+          GOOGLE_CLIENT_SECRET__SEKAI: ${{ secrets.GOOGLE_CLIENT_SECRET__SEKAI }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python -m vpost weekly "$CH" | tee report.md
+          # 数字は載せない報告だけを、実行の要約に出す
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 調整を保存する
+        if: always()
+        env:
+          CH: ${{ matrix.channel }}
+        run: |
+          git config user.name "post-tool-bot"
+          git config user.email "post-tool-bot@users.noreply.github.com"
+          git add "state/tuning/$CH.json" || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "tuning: $CH $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
