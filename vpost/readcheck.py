@@ -37,7 +37,8 @@ def reading(s: str) -> str:
 
 def normalize(s: str) -> str:
     """表記ゆれ(スティーブ/スチーブ、カタカナ/ひらがな、小さい字)を無視して比べる。"""
-    s = _DROP.sub("", unicodedata.normalize("NFKC", reading(s))).lower()
+    s = unicodedata.normalize("NFKC", reading(s)).replace("%", "ぱーせんと")   # 聞き取りは「%」と書くことがある
+    s = _DROP.sub("", s).lower()
     s = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)  # カタカナ→ひらがな
     return s.translate(_SMALL)
 

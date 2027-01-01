@@ -160,6 +160,14 @@ def cmd_daily(a):
             print("公開しました:", d["url"])
         else:
             print("公開せず保留:", d.get("hold_reason"))
+            if config.CLOUD:   # クラウドには保留の動画を残せない: 別の人でやり直す(最大3回)
+                tries = getattr(a, "_try", 0)
+                shutil.rmtree(j, ignore_errors=True)
+                if tries < 2:
+                    print("別の人でやり直します")
+                    a._try, a.person = tries + 1, None
+                    return cmd_daily(a)
+                sys.exit("3回とも保留になったので、今回は投稿しません")
     print(f"動画: {out}({total:.0f}秒)")
     for n in notes:
         print("要確認:", n)
@@ -177,7 +185,7 @@ def cmd_yt_auth(a):
 def cmd_publish(a):
     """保留・失敗した動画を、あとから公開する(承認済み扱いで出す)。"""
     j = job_dir(a.id)
-    cid = a.id.rsplit("-", 1)[0]
+    cid = a.id.split("-")[0]
     ch = daily.load_channel(cid)
     d = posting.read(j)
     if d["status"] == "pending":
