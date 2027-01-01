@@ -17,6 +17,10 @@ on:
         type: choice
         options: [am, pm]
         default: am
+      person:
+        description: "人を決める(空なら自動)"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # state/(いつ誰を使ったかの記録)を保存するため。これ以外の権限は持たない
@@ -95,17 +99,17 @@ jobs:
           PYTHONIOENCODING: utf-8
           CH: ${{ matrix.channel }}
           SLOT: ${{ steps.gate.outputs.slot }}
+          PERSON: ${{ github.event.inputs.person }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_MEIGEN: ${{ secrets.YT_REFRESH_TOKEN_MEIGEN }}
           YT_REFRESH_TOKEN_HAKKEN: ${{ secrets.YT_REFRESH_TOKEN_HAKKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          if [ -n "$SLOT" ]; then
-            python -m vpost daily "$CH" --slot "$SLOT"
-          else
-            python -m vpost daily "$CH"
-          fi
+          args=("$CH")
+          if [ -n "$SLOT" ]; then args+=(--slot "$SLOT"); fi
+          if [ -n "$PERSON" ]; then args+=(--person "$PERSON"); fi
+          python -m vpost daily "${args[@]}"
 
       - name: 記録を保存する
         if: always() && steps.gate.outputs.run == 'yes'
