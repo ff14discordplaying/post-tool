@@ -1,0 +1,10 @@
+﻿data/
+remotion/node_modules/
+remotion/public/
+__pycache__/
+.env
+
+.venv-img/
+.venv/
+node_modules/
+*.log

@@ -1,0 +1,262 @@
+[
+ {
+  "name": "マハトマ・ガンジー",
+  "field": "政治・平和",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "マリー・キュリー",
+  "field": "科学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "レオナルド・ダ・ヴィンチ",
+  "field": "芸術・発明",
+  "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+ },
+ {
+  "name": "アルベルト・アインシュタイン",
+  "field": "科学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "ネルソン・マンデラ",
+  "field": "政治・平和",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "マザー・テレサ",
+  "field": "福祉",
+  "art_style": "soft watercolor illustration, warm light, gentle tones"
+ },
+ {
+  "name": "坂本龍馬",
+  "field": "幕末",
+  "art_style": "ukiyo-e woodblock print style, muted indigo and vermilion"
+ },
+ {
+  "name": "渋沢栄一",
+  "field": "経済",
+  "art_style": "Meiji-era nishiki-e print style, soft red and gray"
+ },
+ {
+  "name": "福沢諭吉",
+  "field": "教育",
+  "art_style": "Meiji-era nishiki-e print style, soft red and gray"
+ },
+ {
+  "name": "フローレンス・ナイチンゲール",
+  "field": "医療",
+  "art_style": "soft watercolor illustration, warm light, gentle tones"
+ },
+ {
+  "name": "エイブラハム・リンカーン",
+  "field": "政治",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "ウィンストン・チャーチル",
+  "field": "政治",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "トーマス・エジソン",
+  "field": "発明",
+  "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+ },
+ {
+  "name": "スティーブ・ジョブズ",
+  "field": "経営・技術",
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "本田宗一郎",
+  "field": "経営・技術",
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "松下幸之助",
+  "field": "経営",
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "野口英世",
+  "field": "医学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "ベーブ・ルース",
+  "field": "スポーツ",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "モハメド・アリ",
+  "field": "スポーツ",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "手塚治虫",
+  "field": "漫画・アニメ",
+  "art_style": "vibrant hand-drawn animation background style, soft watercolor"
+ },
+ {
+  "name": "黒澤明",
+  "field": "映画",
+  "art_style": "classic cinema still look, soft film grain, dramatic lighting"
+ },
+ {
+  "name": "ココ・シャネル",
+  "field": "ファッション",
+  "art_style": "elegant art deco illustration, black and gold"
+ },
+ {
+  "name": "ヘレン・ケラー",
+  "field": "教育・福祉",
+  "art_style": "soft watercolor illustration, warm light, gentle tones"
+ },
+ {
+  "name": "ガリレオ・ガリレイ",
+  "field": "科学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "アイザック・ニュートン",
+  "field": "科学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "ルートヴィヒ・ヴァン・ベートーヴェン",
+  "field": "音楽",
+  "art_style": "impressionist painting, vivid brush strokes, flowing colors"
+ },
+ {
+  "name": "宮沢賢治",
+  "field": "文学",
+  "art_style": "dreamy watercolor, starry night, muted pastel"
+ },
+ {
+  "name": "ウォルト・ディズニー",
+  "field": "エンタメ",
+  "art_style": "vibrant hand-drawn animation background style, soft watercolor"
+ },
+ {
+  "name": "稲盛和夫",
+  "field": "経営",
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "マーティン・ルーサー・キング・ジュニア",
+  "field": "人権",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "ローザ・パークス",
+  "field": "人権",
+  "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+ },
+ {
+  "name": "ライト兄弟",
+  "field": "発明",
+  "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+ },
+ {
+  "name": "ニコラ・テスラ",
+  "field": "発明",
+  "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+ },
+ {
+  "name": "織田信長",
+  "field": "戦国",
+  "art_style": "ukiyo-e woodblock print style, muted indigo and vermilion"
+ },
+ {
+  "name": "豊臣秀吉",
+  "field": "戦国",
+  "art_style": "ukiyo-e woodblock print style, muted indigo and vermilion"
+ },
+ {
+  "name": "徳川家康",
+  "field": "戦国",
+  "art_style": "ukiyo-e woodblock print style, muted indigo and vermilion"
+ },
+ {
+  "name": "伊能忠敬",
+  "field": "江戸・測量",
+  "art_style": "ukiyo-e woodblock print style, muted indigo and vermilion"
+ },
+ {
+  "name": "北里柴三郎",
+  "field": "医学",
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "スティーブン・ホーキング",
+  "field": "科学",
+  "art_style": "cosmic night sky digital painting, deep blue and gold"
+ },
+ {
+  "name": "ウォルト・ホイットマン",
+  "field": "文学",
+  "art_style": "dreamy watercolor, muted pastel, quiet atmosphere"
+ },
+ {
+  "name": "マララ・ユスフザイ",
+  "field": "教育・人権",
+  "living": true,
+  "art_style": "soft watercolor illustration, warm light, gentle tones"
+ },
+ {
+  "name": "大谷翔平",
+  "field": "スポーツ",
+  "living": true,
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "イチロー",
+  "field": "スポーツ",
+  "living": true,
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "山中伸弥",
+  "field": "医学",
+  "living": true,
+  "art_style": "soft watercolor illustration, warm light, gentle tones"
+ },
+ {
+  "name": "宮崎駿",
+  "field": "アニメ",
+  "living": true,
+  "art_style": "vibrant hand-drawn animation background style, soft watercolor"
+ },
+ {
+  "name": "藤井聡太",
+  "field": "将棋",
+  "living": true,
+  "art_style": "minimal sumi-e ink wash painting, calm negative space"
+ },
+ {
+  "name": "ビル・ゲイツ",
+  "field": "技術・慈善",
+  "living": true,
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "羽生結弦",
+  "field": "スポーツ",
+  "living": true,
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ },
+ {
+  "name": "大隅良典",
+  "field": "科学",
+  "living": true,
+  "art_style": "vintage sepia illustration, soft grain, old paper texture"
+ },
+ {
+  "name": "ウォーレン・バフェット",
+  "field": "投資",
+  "living": true,
+  "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+ }
+]

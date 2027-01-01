@@ -1,0 +1,152 @@
+[
+    {
+        "name":  "電球",
+        "field":  "発明",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "ペニシリン",
+        "field":  "医学",
+        "art_style":  "soft watercolor illustration, warm light, gentle tones"
+    },
+    {
+        "name":  "活版印刷",
+        "field":  "発明",
+        "art_style":  "renaissance oil painting, chiaroscuro, warm earth tones"
+    },
+    {
+        "name":  "蒸気機関",
+        "field":  "発明",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "電話",
+        "field":  "発明",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "飛行機",
+        "field":  "発明",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "インターネット",
+        "field":  "技術",
+        "art_style":  "modern cinematic photo-realistic, night city lights, shallow depth of field"
+    },
+    {
+        "name":  "ワクチン",
+        "field":  "医学",
+        "art_style":  "soft watercolor illustration, warm light, gentle tones"
+    },
+    {
+        "name":  "X線",
+        "field":  "科学",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "DNAの二重らせん",
+        "field":  "科学",
+        "art_style":  "cosmic night sky digital painting, deep blue and gold"
+    },
+    {
+        "name":  "望遠鏡",
+        "field":  "科学",
+        "art_style":  "renaissance oil painting, chiaroscuro, warm earth tones"
+    },
+    {
+        "name":  "顕微鏡",
+        "field":  "科学",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "紙",
+        "field":  "発明",
+        "art_style":  "minimal sumi-e ink wash painting, calm negative space"
+    },
+    {
+        "name":  "羅針盤",
+        "field":  "発明",
+        "art_style":  "renaissance oil painting, chiaroscuro, warm earth tones"
+    },
+    {
+        "name":  "鉄道",
+        "field":  "発明",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "電池",
+        "field":  "発明",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "自動車",
+        "field":  "発明",
+        "art_style":  "vintage sepia illustration, soft grain, old paper texture"
+    },
+    {
+        "name":  "写真",
+        "field":  "発明",
+        "art_style":  "dramatic monochrome charcoal illustration, high contrast, film grain"
+    },
+    {
+        "name":  "ラジオ",
+        "field":  "発明",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "トランジスタ",
+        "field":  "技術",
+        "art_style":  "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+    },
+    {
+        "name":  "GPS",
+        "field":  "技術",
+        "art_style":  "cosmic night sky digital painting, deep blue and gold"
+    },
+    {
+        "name":  "青色LED",
+        "field":  "技術",
+        "art_style":  "modern cinematic photo-realistic, night city lights, shallow depth of field"
+    },
+    {
+        "name":  "iPS細胞",
+        "field":  "医学",
+        "art_style":  "soft watercolor illustration, warm light, gentle tones"
+    },
+    {
+        "name":  "重力波",
+        "field":  "科学",
+        "art_style":  "cosmic night sky digital painting, deep blue and gold"
+    },
+    {
+        "name":  "麻酔",
+        "field":  "医学",
+        "art_style":  "soft watercolor illustration, warm light, gentle tones"
+    },
+    {
+        "name":  "光ファイバー",
+        "field":  "技術",
+        "art_style":  "modern cinematic photo-realistic, night city lights, shallow depth of field"
+    },
+    {
+        "name":  "人工衛星スプートニク",
+        "field":  "科学",
+        "art_style":  "cosmic night sky digital painting, deep blue and gold"
+    },
+    {
+        "name":  "冷蔵庫",
+        "field":  "発明",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "コンピューター",
+        "field":  "技術",
+        "art_style":  "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+    },
+    {
+        "name":  "アルファベット",
+        "field":  "文化",
+        "art_style":  "renaissance oil painting, chiaroscuro, warm earth tones"
+    }
+]

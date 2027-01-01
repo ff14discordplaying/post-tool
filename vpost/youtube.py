@@ -1,0 +1,188 @@
+"""YouTube への投稿。チャンネルごとにサインインを1回だけ行い、鍵は資格情報マネージャーに入れる。
+
+権限は「動画を上げる」だけ(youtube.upload)。見る・消す・直す権限は取らない。
+クライアントID/シークレットは .env(post-tool か video-ai-tool)から読む。
+"""
+import base64
+import hashlib
+import http.client
+import http.server
+import json
+import os
+import re
+import secrets
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+from . import config
+
+AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+UPLOAD_URL = ("https://www.googleapis.com/upload/youtube/v3/videos"
+              "?uploadType=resumable&part=snippet,status")
+SERVICE = "vpost"
+DISCLOSURE = "※この動画はAIで台本・音声・映像を作っています。"
+
+
+class YouTubeError(Exception):
+    pass
+
+
+def _env() -> dict:
+    env = {}
+    for p in (config.ROOT.parent / "video-ai-tool" / ".env", config.ROOT / ".env"):
+        if p.exists():
+            for line in p.read_text(encoding="utf-8-sig").splitlines():
+                m = re.match(r"\s*([A-Z_]+)\s*=\s*(.*?)\s*$", line)
+                if m and not line.lstrip().startswith("#"):
+                    env[m.group(1)] = m.group(2).strip("'\"")
+    return env
+
+
+def _client() -> tuple:
+    e = _env()
+    cid = os.environ.get("GOOGLE_CLIENT_ID") or e.get("GOOGLE_CLIENT_ID")
+    sec = os.environ.get("GOOGLE_CLIENT_SECRET") or e.get("GOOGLE_CLIENT_SECRET")
+    if not cid or not sec:
+        raise YouTubeError("GOOGLE_CLIENT_ID と GOOGLE_CLIENT_SECRET が .env にありません")
+    return cid, sec
+
+
+def _post_form(url: str, data: dict) -> dict:
+    req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode(), method="POST",
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"Googleの認証でエラーになりました(HTTP {e.code})") from None
+    except urllib.error.URLError:
+        raise YouTubeError("Googleに接続できませんでした") from None
+
+
+def token_name(channel: str) -> str:
+    return f"youtube-{channel}"
+
+
+def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) -> None:
+    """本人がブラウザでサインインし、投稿先のチャンネルを選ぶ。"""
+    cid, sec = _client()
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    state = secrets.token_urlsafe(24)
+    got = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            ok = q.get("state", [""])[0] == state and "code" in q
+            if ok:
+                got["code"] = q["code"][0]
+            body = ("サインインできました。このタブは閉じて大丈夫です。" if ok
+                    else "このリクエストは受け付けません。").encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)  # このPCからしか入れない
+    srv.timeout = timeout
+    redirect = f"http://127.0.0.1:{srv.server_port}"
+    open_browser(AUTH_URL + "?" + urllib.parse.urlencode({
+        "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": SCOPE,
+        "state": state, "code_challenge": challenge, "code_challenge_method": "S256",
+        "access_type": "offline", "prompt": "consent select_account"}))
+    deadline = time.time() + timeout
+    while "code" not in got and time.time() < deadline:
+        srv.handle_request()
+    srv.server_close()
+    if "code" not in got:
+        raise YouTubeError("サインインが完了しませんでした")
+    tok = _post_form(TOKEN_URL, {"code": got["code"], "client_id": cid, "client_secret": sec,
+                                 "redirect_uri": redirect, "grant_type": "authorization_code",
+                                 "code_verifier": verifier})
+    if "refresh_token" not in tok:
+        raise YouTubeError("リフレッシュトークンが返りませんでした")
+    import keyring
+    keyring.set_password(SERVICE, token_name(channel), tok["refresh_token"])
+
+
+def _env_refresh(channel: str) -> str:
+    """クラウド用: 環境変数(GitHub の秘密)から更新用の鍵を読む。名前に TOKEN を含むので AI には渡らない。"""
+    return os.environ.get("YT_REFRESH_TOKEN_" + re.sub(r"[^A-Z0-9]", "_", channel.upper()), "")
+
+
+def is_signed_in(channel: str) -> bool:
+    if _env_refresh(channel):
+        return True
+    import keyring
+    return bool(keyring.get_password(SERVICE, token_name(channel)))
+
+
+def _access_token(channel: str) -> str:
+    rt = _env_refresh(channel)
+    if not rt:
+        import keyring
+        rt = keyring.get_password(SERVICE, token_name(channel))
+    if not rt:
+        raise YouTubeError(f"{channel} は YouTube にサインインしていません。yt-auth {channel} を実行してください")
+    cid, sec = _client()
+    return _post_form(TOKEN_URL, {"client_id": cid, "client_secret": sec, "refresh_token": rt,
+                                  "grant_type": "refresh_token"})["access_token"]
+
+
+def build_meta(post: dict, privacy: str = "public", tags: list = None, suffix: str = " #Shorts") -> dict:
+    title = f"{post['title']}{suffix}"[:100]
+    credits = "".join(f"\n- {c}" for c in dict.fromkeys(post.get("credits", [])))
+    desc = (f"{post['text']}\n\n{DISCLOSURE}"
+            + (f"\n\n画像:{credits}" if credits else "") + f"\n\n{suffix.strip()}")
+    if "<" in title or ">" in title or "<" in desc or ">" in desc:
+        raise YouTubeError("題名や説明に < > は使えません")
+    if privacy not in ("public", "unlisted", "private"):
+        raise YouTubeError("privacy は public / unlisted / private のどれか")
+    return {"snippet": {"title": title, "description": desc[:4900], "tags": (tags or [])[:15],
+                        "categoryId": "27"},  # 27 = 教育
+            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
+
+
+def upload(channel: str, video: Path, meta: dict) -> str:
+    """動画を上げて、動画IDを返す。"""
+    token = _access_token(channel)
+    size = video.stat().st_size
+    req = urllib.request.Request(UPLOAD_URL, data=json.dumps(meta).encode(), method="POST", headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            session = r.headers["Location"]
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"アップロードを始められませんでした(HTTP {e.code}){_reason(e)}") from None
+    u = urllib.parse.urlparse(session)
+    conn = http.client.HTTPSConnection(u.netloc, timeout=900)
+    try:
+        with open(video, "rb") as f:
+            conn.request("PUT", u.path + ("?" + u.query if u.query else ""), body=f,
+                         headers={"Content-Length": str(size), "Content-Type": "video/mp4"})
+            r = conn.getresponse()
+            data = r.read()
+    finally:
+        conn.close()
+    if r.status not in (200, 201):
+        raise YouTubeError(f"アップロードに失敗しました(HTTP {r.status})")
+    return json.loads(data)["id"]
+
+
+def _reason(e: urllib.error.HTTPError) -> str:
+    try:
+        errs = json.loads(e.read())["error"]["errors"]
+        return " 理由: " + ",".join(x.get("reason", "") for x in errs)
+    except Exception:
+        return ""

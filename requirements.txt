@@ -1,0 +1,4 @@
+pykakasi
+edge-tts
+faster-whisper
+numpy

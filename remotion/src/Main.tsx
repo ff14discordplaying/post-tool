@@ -1,0 +1,59 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
+
+export type Scene = {text: string; audio: string; frames: number; image?: string; credit?: string};
+export type Props = {title: string; folder: string; scenes: Scene[]};
+
+// 背景は画像(なければ濃い青)。文字は白+黒ふち。乱数や時刻は使わない(同じ絵が出る)。
+const BG = '#0F172A';
+const FONT = '"Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
+const outline = (px: number): React.CSSProperties => ({
+  WebkitTextStroke: `${px}px #000`,
+  paintOrder: 'stroke fill',
+  textShadow: '0 6px 18px rgba(0,0,0,0.6)',
+});
+
+const SceneView: React.FC<{scene: Scene; folder: string; title: string}> = ({scene, folder, title}) => {
+  const frame = useCurrentFrame();
+  const zoom = interpolate(frame, [0, scene.frames], [1, 1.1], {extrapolateRight: 'clamp'});
+  const fade = interpolate(frame, [0, 6], [0, 1], {extrapolateRight: 'clamp'});
+  const size = scene.text.length > 34 ? 70 : scene.text.length > 22 ? 82 : 96;
+  return (
+    <AbsoluteFill style={{backgroundColor: BG, overflow: 'hidden'}}>
+      {scene.audio ? <Audio src={staticFile(`${folder}/${scene.audio}`)} /> : null}
+      {scene.image ? (
+        <AbsoluteFill style={{transform: `scale(${zoom})`}}>
+          <Img src={staticFile(`${folder}/${scene.image}`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </AbsoluteFill>
+      ) : null}
+      <AbsoluteFill style={{backgroundColor: 'rgba(0,0,0,0.38)'}} />
+      <div style={{position: 'absolute', top: 150, left: 60, right: 60, textAlign: 'center', color: '#FACC15',
+        fontSize: 64, fontWeight: 900, fontFamily: FONT, ...outline(12)}}>{title}</div>
+      <div style={{position: 'absolute', top: '52%', left: 60, right: 60, textAlign: 'center', color: '#FFFFFF',
+        fontSize: size, fontWeight: 900, lineHeight: 1.35, textWrap: 'balance' as any, fontFamily: FONT, opacity: fade, ...outline(14)}}>
+        {scene.text}
+      </div>
+      {scene.credit ? (
+        <div style={{position: 'absolute', bottom: 70, left: 40, right: 40, textAlign: 'center', color: '#FFFFFF',
+          fontSize: 28, fontFamily: FONT, textShadow: '0 2px 8px #000, 0 0 4px #000'}}>{scene.credit}</div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+export const Main: React.FC<Props> = ({scenes, folder, title}) => {
+  let start = 0;
+  return (
+    <AbsoluteFill style={{backgroundColor: BG}}>
+      {scenes.map((s, i) => {
+        const from = start;
+        start += s.frames;
+        return (
+          <Sequence key={i} from={from} durationInFrames={s.frames}>
+            <SceneView scene={s} folder={folder} title={title} />
+          </Sequence>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

@@ -1,0 +1,46 @@
+"""Remotion で動画にする。props.json を作り、npx remotion render を呼ぶ。"""
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from . import config
+
+PAD_SEC = 0.5  # 場面の間の余白
+
+
+def build_props(script: dict, audio: list, images: list = None) -> dict:
+    """images: 場面ごとに {file, credit} または None。"""
+    images = images or [None] * len(audio)
+    scenes = []
+    for s, a, im in zip(script["scenes"], audio, images):
+        frames = int(round((a["seconds"] + PAD_SEC) * config.FPS))
+        sc = {"text": s["text"], "audio": a["file"], "frames": frames}
+        if im:
+            sc.update(image=im["file"], credit=im["credit"])
+        scenes.append(sc)
+    return {"title": script["title"], "scenes": scenes}
+
+
+def render(job: Path, props: dict, out: Path) -> Path:
+    if not (config.REMOTION / "node_modules").exists():
+        raise RuntimeError("先に `npm.cmd install` を remotion フォルダで実行してください")
+    pub = config.REMOTION / "public" / job.name
+    if pub.exists():
+        shutil.rmtree(pub)
+    shutil.copytree(job / "audio", pub)
+    if (job / "images").exists():
+        for f in (job / "images").iterdir():
+            shutil.copy2(f, pub / f.name)
+    props = dict(props, folder=job.name)
+    pj = job / "props.json"
+    pj.write_text(json.dumps(props, ensure_ascii=False, indent=2), encoding="utf-8")
+    cmd = ["npx.cmd" if os.name == "nt" else "npx", "remotion", "render", "src/index.ts", "Main", str(out),
+           f"--props={pj}", "--log=error"]
+    r = subprocess.run(cmd, cwd=str(config.REMOTION), capture_output=True, text=True,
+                       encoding="utf-8", timeout=1800)
+    shutil.rmtree(pub, ignore_errors=True)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError("動画の書き出しに失敗しました:\n" + (r.stderr or r.stdout)[-800:])
+    return out
