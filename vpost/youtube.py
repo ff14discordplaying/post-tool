@@ -76,7 +76,9 @@ def token_name(channel: str) -> str:
     return f"youtube-{channel}"
 
 
-def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) -> None:
+def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300,
+              scope: str = None, store: bool = True) -> str:
+    """ブラウザでサインインして、更新用の鍵を得る。store=False なら保管庫には入れず、鍵を返すだけ(1回きりの用事用)。"""
     """本人がブラウザでサインインし、投稿先のチャンネルを選ぶ。"""
     cid, sec = _client(channel)
     verifier = secrets.token_urlsafe(64)
@@ -104,7 +106,7 @@ def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) ->
     srv.timeout = timeout
     redirect = f"http://127.0.0.1:{srv.server_port}"
     open_browser(AUTH_URL + "?" + urllib.parse.urlencode({
-        "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": SCOPE,
+        "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": scope or SCOPE,
         "state": state, "code_challenge": challenge, "code_challenge_method": "S256",
         "access_type": "offline", "prompt": "consent select_account"}))
     deadline = time.time() + timeout
@@ -118,8 +120,11 @@ def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) ->
                                  "code_verifier": verifier})
     if "refresh_token" not in tok:
         raise YouTubeError("リフレッシュトークンが返りませんでした")
+    if not store:
+        return tok["refresh_token"]
     import keyring
     keyring.set_password(SERVICE, token_name(channel), tok["refresh_token"])
+    return tok["refresh_token"]
 
 
 def analytics(channel: str, start: str, end: str, max_results: int = 50) -> list:

@@ -180,6 +180,15 @@ def cmd_weekly(a):
     print(tuning.weekly(daily.load_channel(a.channel)))
 
 
+def cmd_brand(a):
+    """概要欄・キーワード・バナーを YouTube に反映する(広い権限は、この間だけ使って無効にする)。"""
+    from . import brand
+    daily.load_channel(a.channel)
+    b = config.DATA / "_brand" / a.channel / "banner_2560x1440.png"
+    print("ブラウザが開きます。そのチャンネルのアカウントを選んで、許可してください")
+    brand.run(a.channel, b if b.exists() else None)
+
+
 def cmd_yt_auth(a):
     from . import youtube
     daily.load_channel(a.channel)
@@ -226,6 +235,7 @@ def main(argv=None):
             s.add_argument("--force", action="store_true")
     s = sub.add_parser("yt-auth"); s.add_argument("channel"); s.set_defaults(f=cmd_yt_auth)
     s = sub.add_parser("weekly"); s.add_argument("channel"); s.set_defaults(f=cmd_weekly)
+    s = sub.add_parser("brand"); s.add_argument("channel"); s.set_defaults(f=cmd_brand)
     s = sub.add_parser("publish"); s.add_argument("id"); s.add_argument("--force", action="store_true")
     s.set_defaults(f=cmd_publish)
     s = sub.add_parser("daily"); s.add_argument("channel"); s.add_argument("--person"); s.add_argument("--slot", default="", choices=["", "pm"])
