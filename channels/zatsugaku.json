@@ -1,0 +1,29 @@
+{
+    "id":  "zatsugaku",
+    "name":  "動物のふしぎ雑学",
+    "theme":  "動物のふしぎな体やくらしの雑学(なぜそうなるのか、しくみをやさしく)",
+    "people":  "people_zatsugaku.json",
+    "prompt_file":  "prompt_zatsugaku.txt",
+    "title_format":  "知ってた?{name}のふしぎ",
+    "model":  "sonnet",
+    "scenes":  [
+                   8,
+                   10
+               ],
+    "seconds":  [
+                    45,
+                    75
+                ],
+    "avoid_repeat_days":  30,
+    "youtube":  {
+                    "auto_publish":  true,
+                    "title_suffix":  " #short #shorts #動物 #雑学",
+                    "tags":  [
+                                 "動物",
+                                 "雑学",
+                                 "ペット",
+                                 "生き物"
+                             ]
+                },
+    "bgm":  "calm"
+}

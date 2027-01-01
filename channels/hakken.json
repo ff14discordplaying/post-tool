@@ -14,7 +14,7 @@
                     45,
                     75
                 ],
-    "avoid_repeat_days":  60,
+    "avoid_repeat_days":  30,
     "youtube":  {
                     "auto_publish":  true,
                     "title_suffix":  " #short #shorts #発明 #雑学",

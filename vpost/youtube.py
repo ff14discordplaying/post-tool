@@ -44,10 +44,15 @@ def _env() -> dict:
     return env
 
 
-def _client() -> tuple:
+def _client(channel: str = "") -> tuple:
+    """チャンネル専用の鍵(GOOGLE_CLIENT_ID__<チャンネル>)があればそれを、なければ共通の鍵を使う。
+    Google Cloud のプロジェクトごとに、1日の投稿数の上限があるため、チャンネルを分けて使えるようにする。"""
     e = _env()
-    cid = os.environ.get("GOOGLE_CLIENT_ID") or e.get("GOOGLE_CLIENT_ID")
-    sec = os.environ.get("GOOGLE_CLIENT_SECRET") or e.get("GOOGLE_CLIENT_SECRET")
+    sfx = "__" + re.sub(r"[^A-Z0-9]", "_", channel.upper()) if channel else ""
+    cid = (sfx and (os.environ.get("GOOGLE_CLIENT_ID" + sfx) or e.get("GOOGLE_CLIENT_ID" + sfx))) \
+        or os.environ.get("GOOGLE_CLIENT_ID") or e.get("GOOGLE_CLIENT_ID")
+    sec = (sfx and (os.environ.get("GOOGLE_CLIENT_SECRET" + sfx) or e.get("GOOGLE_CLIENT_SECRET" + sfx))) \
+        or os.environ.get("GOOGLE_CLIENT_SECRET") or e.get("GOOGLE_CLIENT_SECRET")
     if not cid or not sec:
         raise YouTubeError("GOOGLE_CLIENT_ID と GOOGLE_CLIENT_SECRET が .env にありません")
     return cid, sec
@@ -71,7 +76,7 @@ def token_name(channel: str) -> str:
 
 def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300) -> None:
     """本人がブラウザでサインインし、投稿先のチャンネルを選ぶ。"""
-    cid, sec = _client()
+    cid, sec = _client(channel)
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     state = secrets.token_urlsafe(24)
@@ -134,7 +139,7 @@ def _access_token(channel: str) -> str:
         rt = keyring.get_password(SERVICE, token_name(channel))
     if not rt:
         raise YouTubeError(f"{channel} は YouTube にサインインしていません。yt-auth {channel} を実行してください")
-    cid, sec = _client()
+    cid, sec = _client(channel)
     return _post_form(TOKEN_URL, {"client_id": cid, "client_secret": sec, "refresh_token": rt,
                                   "grant_type": "refresh_token"})["access_token"]
 

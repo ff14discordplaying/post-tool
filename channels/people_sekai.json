@@ -1,0 +1,502 @@
+[
+  {
+    "name": "カッパドキア",
+    "field": "自然・町",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "白川郷の合掌造り",
+    "field": "建物・町",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "張掖丹霞地形",
+    "field": "自然",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ハロン湾の水上集落",
+    "field": "町・自然",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "バジャウ族の海上生活",
+    "field": "風習",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ブータンの唐辛子料理",
+    "field": "食文化",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ジャイプルの階段井戸チャンド・バオリ",
+    "field": "建物",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "メガラヤの生きた根の橋",
+    "field": "建物・自然",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "アルベロベッロのトゥルッリ",
+    "field": "建物・町",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ジャイアンツ・コーズウェー",
+    "field": "自然",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ブニョールのトマト祭り",
+    "field": "祭り",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "セテニル・デ・ラス・ボデガス",
+    "field": "町",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "アイスランドの発酵ザメ料理ハカール",
+    "field": "食文化",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ヒートホールンの水の村",
+    "field": "町",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ジェンネの泥の大モスク塗り直し祭り",
+    "field": "祭り・建物",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ラリベラの岩窟建築",
+    "field": "建物",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ナミブ砂漠のフェアリーサークル",
+    "field": "自然",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "シャウエンの青い町",
+    "field": "町",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ンデベレの彩色住居",
+    "field": "建物・文化",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "エチオピアのコーヒーセレモニー",
+    "field": "食文化",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ウユニ塩湖",
+    "field": "自然",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "チチカカ湖のウロス浮島",
+    "field": "町・風習",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ケスワチャカの草の吊り橋",
+    "field": "風習・建物",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "オアハカの死者の日",
+    "field": "祭り",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "クーバーペディの地下都市",
+    "field": "町",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ペンテコスト島のナゴール(陸上ダイビング)",
+    "field": "風習",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ヤップ島の石貨",
+    "field": "風習・文化",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ロトルアのハンギ料理",
+    "field": "食文化",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "タオスのアドベ集落",
+    "field": "建物・町",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "スポッテッド・レイク",
+    "field": "自然",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ソコトラ島の竜血樹",
+    "field": "自然",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ワイトモの土ボタル洞窟",
+    "field": "自然",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ツィンギ・ド・ベマラハ",
+    "field": "自然・地形",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "パムッカレの石灰棚",
+    "field": "自然・温泉",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "キャノ・クリスタレス",
+    "field": "自然・川",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ダロル火山の極彩色の大地",
+    "field": "自然・地熱",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "プリトヴィツェ湖群",
+    "field": "自然・湖",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ヒリアー湖",
+    "field": "自然・湖",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ワディ・ラムの砂漠",
+    "field": "自然・砂漠",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "マトマタの穴居住宅",
+    "field": "建物・住居",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "福建土楼",
+    "field": "建物・住居",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "マテーラの洞窟住居サッシ",
+    "field": "町・住居",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ガダーメスの迷路の旧市街",
+    "field": "町",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ガンビエの水上村",
+    "field": "町・水上生活",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "フンザの谷の暮らし",
+    "field": "町・文化",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "グアタペのカラフルな町並み",
+    "field": "町",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ポルトガルのモンサント村",
+    "field": "町・巨石",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "アイト・ベン・ハッドゥの要塞村",
+    "field": "建物",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ウェールズのポートメイリオン",
+    "field": "町・建築",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ハルビン氷雪祭り",
+    "field": "祭り",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ウォダベ族のゲレウォール",
+    "field": "祭り",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ロッブリーの猿のビュッフェ祭り",
+    "field": "祭り",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "クーパーズヒルのチーズ転がし祭り",
+    "field": "祭り",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ゴロカ・ショー",
+    "field": "祭り・民族文化",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "サルデーニャのカース・マルツゥ",
+    "field": "食文化",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "グリーンランドの発酵食キビヤック",
+    "field": "食文化",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "アンデスの凍結乾燥芋チューニョ",
+    "field": "食文化",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "フィジーのカヴァの儀式",
+    "field": "食文化・風習",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ハワイのフラと石窯イム",
+    "field": "食文化・風習",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ラ・ゴメラ島の口笛言語シルボ",
+    "field": "風習",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "トルクメニスタンのアハルテケ馬の祭り",
+    "field": "祭り",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "モンゴルの鷲使いの祭り",
+    "field": "祭り",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "チベット高原のバター彫刻",
+    "field": "風習",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "フィリピンのバナウェ棚田群",
+    "field": "自然と暮らし",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "インドネシアのトラジャの舟形家屋トンコナン",
+    "field": "建物",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ミャンマーのインレー湖の足こぎ漁",
+    "field": "風習",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "韓国の済州島の海女",
+    "field": "食文化",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ウズベキスタンのヒヴァの城壁都市",
+    "field": "町",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "スロベニアのポストイナ鍾乳洞のホライモリ",
+    "field": "自然",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ノルウェーのロフォーテンの干しダラ作り",
+    "field": "食文化",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "スコットランドのアップ・ヘリー・アー火祭り",
+    "field": "祭り",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "スイスのアルプスの牛追い下り祭り",
+    "field": "祭り",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ギリシャのメテオラの奇岩群",
+    "field": "自然と建物",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ハンガリーのモハーチのブショー祭り",
+    "field": "祭り",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "フェロー諸島の芝屋根の家",
+    "field": "建物",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "マリのドゴン族の断崖集落",
+    "field": "町",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ボツワナのオカバンゴ・デルタ",
+    "field": "自然",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ガーナの装飾棺桶づくり",
+    "field": "風習",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "ケニアとタンザニアのマサイの跳躍の踊り",
+    "field": "風習",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "セネガルのレトバ湖の塩採り",
+    "field": "自然と暮らし",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "モロッコのフェズの皮なめし染色場",
+    "field": "町と産業",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "メキシコのセノーテ",
+    "field": "自然",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ペルーのマラスの塩田",
+    "field": "食文化",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "カナダのファンディ湾の巨大な潮汐",
+    "field": "自然",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "ボリビアのアラシタス祭り",
+    "field": "祭り",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ブラジルのレンソイス・マラニャンセス砂丘",
+    "field": "自然",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "チリのチロエ島の高床式住居パラフィート",
+    "field": "建物",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "パプアニューギニアのセピック川の精霊の家",
+    "field": "建物",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "パラオのジェリーフィッシュレイク",
+    "field": "自然",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "ニュージーランドのモエラキの丸い巨石",
+    "field": "自然",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ラジャスタンのプシュカル・ラクダ市",
+    "field": "祭り・アジア",
+    "art_style": "modern cinematic photo-realistic, golden hour light, shallow depth of field"
+  },
+  {
+    "name": "イエメンのシバームの泥の高層住宅群",
+    "field": "建物・アジア",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "ポーランドのヴィエリチカ岩塩坑",
+    "field": "建物・欧州",
+    "art_style": "vintage blueprint style illustration, sepia and cyan, technical drawing lines"
+  },
+  {
+    "name": "スペインの人間の塔カステイ",
+    "field": "祭り・欧州",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "マダガスカルの改葬儀礼ファマディハナ",
+    "field": "風習・アフリカ",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "タンザニアのナトロン湖",
+    "field": "自然・アフリカ",
+    "art_style": "soft watercolor illustration, warm light, gentle tones"
+  },
+  {
+    "name": "ペルーのナスカの地上絵",
+    "field": "遺跡・南米",
+    "art_style": "dramatic monochrome charcoal illustration, high contrast, film grain"
+  },
+  {
+    "name": "アメリカのデスバレーの動く石",
+    "field": "自然・北米",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  },
+  {
+    "name": "ミクロネシアのナン・マドール水上遺跡",
+    "field": "遺跡・オセアニア",
+    "art_style": "flat vector illustration, bold shapes, pastel colors"
+  },
+  {
+    "name": "オーストラリアのクリスマス島のアカガニ大移動",
+    "field": "自然・オセアニア",
+    "art_style": "renaissance oil painting, chiaroscuro, warm earth tones"
+  }
+]

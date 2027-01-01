@@ -1,0 +1,29 @@
+{
+    "id":  "sekai",
+    "name":  "世界ふしぎ探検",
+    "theme":  "世界の地理と文化のふしぎ(場所、自然、暮らし、祭りの豆知識)",
+    "people":  "people_sekai.json",
+    "prompt_file":  "prompt_sekai.txt",
+    "title_format":  "世界のふしぎ: {name}",
+    "model":  "sonnet",
+    "scenes":  [
+                   8,
+                   10
+               ],
+    "seconds":  [
+                    45,
+                    75
+                ],
+    "avoid_repeat_days":  30,
+    "youtube":  {
+                    "auto_publish":  true,
+                    "title_suffix":  " #short #shorts #世界 #雑学",
+                    "tags":  [
+                                 "世界",
+                                 "地理",
+                                 "旅",
+                                 "雑学"
+                             ]
+                },
+    "bgm":  "wonder"
+}
