@@ -1,10 +1,10 @@
 name: daily-post
 
-# 日本時間 7:00(UTC 22:00)と 20:00(UTC 11:00)。GitHub の予約は数分〜数十分おくれることがある。
+# 日本時間 7:07(UTC 22:07)と 20:07(UTC 11:07)。毎時0分は混むので、ずらしてある。GitHub の予約は、混むと大きくおくれることがある。
 on:
   schedule:
-    - cron: "0 22 * * *"
-    - cron: "0 11 * * *"
+    - cron: "7 22 * * *"
+    - cron: "7 11 * * *"
   workflow_dispatch:
     inputs:
       channel:
@@ -51,7 +51,7 @@ jobs:
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$PICK" != "$MINE" ]; then run=no; fi
           slot=""
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$SCHEDULE" = "0 11 * * *" ]; then slot="pm"; fi
+            if [ "$SCHEDULE" = "7 11 * * *" ]; then slot="pm"; fi
           else
             if [ "$SLOT_IN" = "pm" ]; then slot="pm"; fi
           fi

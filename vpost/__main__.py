@@ -163,6 +163,8 @@ def cmd_daily(a):
             print("公開せず保留:", d.get("hold_reason"))
             if config.CLOUD:   # クラウドには保留の動画を残せない: 別の人でやり直す(最大3回)
                 tries = getattr(a, "_try", 0)
+                for n in notes:   # なぜ止まったかを、実行記録に残す(直すための手がかり)
+                    print("要確認:", n)
                 shutil.rmtree(j, ignore_errors=True)
                 if tries < 2:
                     print("別の人でやり直します")
