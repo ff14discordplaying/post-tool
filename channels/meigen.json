@@ -1,16 +1,27 @@
 {
-  "id": "meigen",
-  "name": "偉人の言葉と行動",
-  "theme": "古今東西の偉人・有名人(故人から存命の人まで)の名言と、世界を動かした行動",
-  "people": "people_meigen.json",
-  "model": "sonnet",
-  "scenes": [8, 10],
-  "seconds": [45, 75],
-  "avoid_repeat_days": 60,
-  "youtube": {
-    "auto_publish": true,
-    "title_suffix": " #short #shorts #名言 #教え",
-    "privacy": "public",
-    "tags": ["偉人", "名言", "歴史"]
-  }
+    "id":  "meigen",
+    "name":  "偉人の言葉と行動",
+    "theme":  "古今東西の偉人・有名人(故人から存命の人まで)の名言と、世界を動かした行動",
+    "people":  "people_meigen.json",
+    "model":  "sonnet",
+    "scenes":  [
+                   8,
+                   10
+               ],
+    "seconds":  [
+                    45,
+                    75
+                ],
+    "avoid_repeat_days":  60,
+    "youtube":  {
+                    "auto_publish":  true,
+                    "title_suffix":  " #short #shorts #名言 #教え",
+                    "privacy":  "public",
+                    "tags":  [
+                                 "偉人",
+                                 "名言",
+                                 "歴史"
+                             ]
+                },
+    "bgm":  "calm"
 }

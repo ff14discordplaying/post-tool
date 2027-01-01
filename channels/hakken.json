@@ -1,17 +1,29 @@
 {
-  "id": "hakken",
-  "name": "世界を変えた発明と発見",
-  "theme": "世界を変えた発明・発見の物語(だれが、どうやって生み出し、世界がどう変わったか)",
-  "people": "people_hakken.json",
-  "prompt_file": "prompt_hakken.txt",
-  "title_format": "世界を変えた{name}",
-  "model": "sonnet",
-  "scenes": [8, 10],
-  "seconds": [45, 75],
-  "avoid_repeat_days": 60,
-  "youtube": {
-    "auto_publish": true,
-    "title_suffix": " #short #shorts #発明 #雑学",
-    "tags": ["発明", "発見", "雑学", "歴史"]
-  }
+    "id":  "hakken",
+    "name":  "世界を変えた発明と発見",
+    "theme":  "世界を変えた発明・発見の物語(だれが、どうやって生み出し、世界がどう変わったか)",
+    "people":  "people_hakken.json",
+    "prompt_file":  "prompt_hakken.txt",
+    "title_format":  "世界を変えた{name}",
+    "model":  "sonnet",
+    "scenes":  [
+                   8,
+                   10
+               ],
+    "seconds":  [
+                    45,
+                    75
+                ],
+    "avoid_repeat_days":  60,
+    "youtube":  {
+                    "auto_publish":  true,
+                    "title_suffix":  " #short #shorts #発明 #雑学",
+                    "tags":  [
+                                 "発明",
+                                 "発見",
+                                 "雑学",
+                                 "歴史"
+                             ]
+                },
+    "bgm":  "wonder"
 }

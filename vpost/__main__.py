@@ -150,7 +150,7 @@ def cmd_daily(a):
     if not lo <= total <= hi:
         notes.append(f"長さが {total:.0f} 秒です(目安 {lo}〜{hi} 秒)")
     out = j / "video.mp4"
-    rd.render(j, rd.build_props(data, audio, imgs), out)
+    rd.render(j, rd.build_props(data, audio, imgs, bgm=ch.get("bgm")), out)
     posting.enqueue(j, data, out, notes, [x["credit"] for x in imgs if x])
     daily.save_history(ch["id"], person, today, jid)
     yt = ch.get("youtube", {})

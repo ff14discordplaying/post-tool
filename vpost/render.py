@@ -10,7 +10,7 @@ from . import config
 PAD_SEC = 0.5  # 場面の間の余白
 
 
-def build_props(script: dict, audio: list, images: list = None) -> dict:
+def build_props(script: dict, audio: list, images: list = None, bgm: str = None) -> dict:
     """images: 場面ごとに {file, credit} または None。"""
     images = images or [None] * len(audio)
     scenes = []
@@ -20,7 +20,10 @@ def build_props(script: dict, audio: list, images: list = None) -> dict:
         if im:
             sc.update(image=im["file"], credit=im["credit"])
         scenes.append(sc)
-    return {"title": script["title"], "scenes": scenes}
+    props = {"title": script["title"], "scenes": scenes}
+    if bgm:
+        props["bgm"] = f"{bgm}.mp3"
+    return props
 
 
 def render(job: Path, props: dict, out: Path) -> Path:
@@ -33,6 +36,12 @@ def render(job: Path, props: dict, out: Path) -> Path:
     if (job / "images").exists():
         for f in (job / "images").iterdir():
             shutil.copy2(f, pub / f.name)
+    if props.get("bgm"):
+        src = config.ROOT / "assets" / "bgm" / props["bgm"]
+        if src.exists():
+            shutil.copy2(src, pub / props["bgm"])
+        else:
+            props = {k: v for k, v in props.items() if k != "bgm"}
     props = dict(props, folder=job.name)
     pj = job / "props.json"
     pj.write_text(json.dumps(props, ensure_ascii=False, indent=2), encoding="utf-8")

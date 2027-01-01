@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 
 export type Scene = {text: string; audio: string; frames: number; image?: string; credit?: string};
-export type Props = {title: string; folder: string; scenes: Scene[]};
+export type Props = {title: string; folder: string; scenes: Scene[]; bgm?: string};
 
 // 背景は画像(なければ濃い青)。文字は白+黒ふち。乱数や時刻は使わない(同じ絵が出る)。
 const BG = '#0F172A';
@@ -41,10 +41,20 @@ const SceneView: React.FC<{scene: Scene; folder: string; title: string}> = ({sce
   );
 };
 
-export const Main: React.FC<Props> = ({scenes, folder, title}) => {
+const BGM_VOLUME = 0.32; // 声より十分小さく(声は約 -16 LUFS、BGM は約 -26dBFS の曲に 0.32 をかける)
+
+export const Main: React.FC<Props> = ({scenes, folder, title, bgm}) => {
   let start = 0;
+  const total = scenes.reduce((n, s) => n + s.frames, 0);
   return (
     <AbsoluteFill style={{backgroundColor: BG}}>
+      {bgm ? (
+        <Audio
+          src={staticFile(`${folder}/${bgm}`)}
+          loop
+          volume={(f) => BGM_VOLUME * interpolate(f, [0, 20, total - 45, total], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+        />
+      ) : null}
       {scenes.map((s, i) => {
         const from = start;
         start += s.frames;

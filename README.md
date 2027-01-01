@@ -96,3 +96,7 @@
 - 1日2本: 朝 daily <ch>、夜 daily <ch> --slot pm。予約は meigen 7:00 と 20:00、hakken 7:30 と 20:30(post-tool-daily-<ch> と post-tool-daily-<ch>-pm)。
 - 予約は「スリープから起こして実行」「逃した分は起動後に実行」。電源が完全に切れていると動かない。
 - PC なしで動かすには、クラウド(GitHub Actions など)への移行が要る。SDXL は GPU が要るので、クラウドでは写真中心になる。
+## 「キーン」音の修正と BGM(2027-01-01)
+- 原因: 24kHz の声に 12kHz のローパスをかけたため、12kHz の高い音が出た。ローパスをやめ、先に 44.1kHz にそろえる(oice.py の FILTER)。
+- BGM: 	ools\make_bgm.py で自作(既存の曲は使わない。著作権の問題なし)。ssets\bgm\calm.mp3(名言)、wonder.mp3(発見)。
+- チャンネル設定 gm で曲を選ぶ。音量は声より約16dB小さい(emotion\src\Main.tsx の BGM_VOLUME)。始めと終わりに短いフェード。

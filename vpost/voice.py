@@ -13,8 +13,8 @@ VOICE = "ja-JP-NanamiNeural"
 RATE = "+0%"
 PITCH = "+0Hz"
 
-# ノイズ対策: 低域のこもり・高域のヒスを切り、音量をそろえる
-FILTER = "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.4:stop_threshold=-45dB,highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-50,loudnorm=I=-16:TP=-1.5:LRA=9,apad=pad_dur=0.25"
+# ノイズ対策: 低域のこもりを切り、ノイズを減らし、音量をそろえる(先に 44.1kHz にそろえる。ローパスは使わない: 24kHz の音声に 12kHz のローパスをかけると「キーン」という音が出た)
+FILTER = "aresample=44100,silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.4:stop_threshold=-45dB,highpass=f=70,afftdn=nr=12:nf=-50,loudnorm=I=-16:TP=-1.5:LRA=9,apad=pad_dur=0.25"
 
 PS = r"""
 param($In, $Out, $Rate)
