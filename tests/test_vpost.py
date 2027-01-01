@@ -75,7 +75,7 @@ class R(unittest.TestCase):
 
         def listen(p):
             heard["n"] += 1
-            return "ハニウム・スビゲンさん" if heard["n"] == 1 else "はにゅう、ゆづる、さん"
+            return "ハニウム・スビゲンさん" if heard["n"] <= 2 else "はにゅう、ゆづる、さん"
         spoken = []
         scenes = [{"text": "羽生結弦さん", "yomi": "はにゅうゆづるさん"}]
         audio, notes = rc.review_and_fix(
@@ -84,7 +84,18 @@ class R(unittest.TestCase):
             claude_fn=lambda prompt, model: '{"yomi": "はにゅう、ゆづる、さん"}')
         self.assertEqual(notes, [])
         self.assertEqual(scenes[0]["yomi"], "はにゅう、ゆづる、さん")
-        self.assertEqual(len(spoken), 2)
+        # 1回目は漢字まじりの自然な文、2回目は台本の読み、3回目は AI が直した読み
+        self.assertEqual(spoken, ["羽生結弦さん", "はにゅうゆづるさん", "はにゅう、ゆづる、さん"])
+
+    def test_natural_text_first_and_yomi_dropped_when_ok(self):
+        from vpost import readcheck as rc
+        scenes = [{"text": "五輪で金メダル", "yomi": "ごりんできんめだる"}]
+        spoken = []
+        audio, notes = rc.review_and_fix(
+            scenes, Path(tempfile.mkdtemp()), listen_fn=lambda p: "五輪で金メダル",
+            speak_fn=lambda t, f: spoken.append(t) or 1.0, claude_fn=lambda prompt, model: "{}")
+        self.assertEqual(spoken, ["五輪で金メダル"])
+        self.assertNotIn("yomi", scenes[0])
 
 
 class A(unittest.TestCase):

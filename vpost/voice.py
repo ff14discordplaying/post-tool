@@ -10,7 +10,7 @@ from pathlib import Path
 from . import config
 
 VOICE = "ja-JP-NanamiNeural"
-RATE = "+0%"
+RATE = "+6%"   # 少し速めのほうが、ショート動画では自然に聞こえる
 PITCH = "+0Hz"
 
 # ノイズ対策: 低域のこもりを切り、ノイズを減らし、音量をそろえる(先に 44.1kHz にそろえる。ローパスは使わない: 24kHz の音声に 12kHz のローパスをかけると「キーン」という音が出た)

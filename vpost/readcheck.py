@@ -117,9 +117,12 @@ def check(scenes: list, audio: list, audio_dir: Path, listen_fn=listen) -> list:
     return out
 
 
-def review_and_fix(scenes: list, audio_dir: Path, model: str = "sonnet", rounds: int = 2,
+def review_and_fix(scenes: list, audio_dir: Path, model: str = "sonnet", rounds: int = 3,
                    listen_fn=listen, speak_fn=voice.speak, claude_fn=sc.call_claude) -> tuple:
-    """声を作って聞き直し、直せるものは直す。返り値: (audio, notes)"""
+    """声を作って聞き直し、直せるものは直す。返り値: (audio, notes)
+    まず漢字まじりの自然な文をそのまま読ませる(ひらがなだらけの文は、抑揚がぎこちなくなるため)。
+    読みまちがいの場面だけ、台本の読み(yomi)、次に AI が直した読みに切り替える。"""
+    saved = {i: s.pop("yomi", None) for i, s in enumerate(scenes, 1)}   # 読みは、必要になるまで使わない
     audio = []
     for i, s in enumerate(scenes, 1):
         f = audio_dir / f"s{i:02d}.wav"
@@ -131,11 +134,15 @@ def review_and_fix(scenes: list, audio_dir: Path, model: str = "sonnet", rounds:
             break
         for r in bad:
             s = scenes[r["index"] - 1]
-            prompt = FIX.format(text=s["text"], yomi=s.get("yomi") or s["text"], heard=r["heard"])
-            try:
-                s["yomi"] = sc.parse_json(claude_fn(prompt, model))["yomi"]
-            except Exception:
-                continue
+            if saved.get(r["index"]) and saved[r["index"]] != s.get("yomi"):   # まず台本の読みを試す
+                s["yomi"] = saved[r["index"]]
+                saved[r["index"]] = None
+            else:
+                prompt = FIX.format(text=s["text"], yomi=s.get("yomi") or s["text"], heard=r["heard"])
+                try:
+                    s["yomi"] = sc.parse_json(claude_fn(prompt, model))["yomi"]
+                except Exception:
+                    continue
             f = audio_dir / audio[r["index"] - 1]["file"]
             audio[r["index"] - 1]["seconds"] = speak_fn(s["yomi"], f)
         res = check(scenes, audio, audio_dir, listen_fn)

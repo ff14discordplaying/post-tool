@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import config
 
-PAD_SEC = 0.5  # 場面の間の余白
+PAD_SEC = 0.25  # 場面の間の余白(声の後ろに 0.25 秒の無音が付くので、合わせて約 0.5 秒)
 
 
 def build_props(script: dict, audio: list, images: list = None, bgm: str = None) -> dict:
