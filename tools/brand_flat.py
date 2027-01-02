@@ -56,9 +56,9 @@ def banner(out: Path, w=2560, h=1440):
     sx, sy = (W - 1546 * SS) // 2, (H - 423 * SS) // 2
     d.rectangle((sx, sy + 30 * SS, sx + 22 * SS, sy + 52 * SS), fill=ACCENT)
     d.text((sx + 40 * SS, sy + 22 * SS), "DATA  /  WORLD & JAPAN", font=font(SANS, 30 * SS), fill=MUTE)
-    d.text((sx, sy + 70 * SS), "数字の裏側", font=font(SERIF, 205 * SS), fill=INK)
+    d.text((sx, sy + 80 * SS), "The Numbers Behind", font=font(SERIF, 158 * SS), fill=INK)
     d.line([(sx, sy + 318 * SS), (sx + 1546 * SS, sy + 318 * SS)], fill=INK, width=3 * SS)
-    d.text((sx, sy + 340 * SS), "世界の公開データで読む、日本と世界", font=font(SANS, 54 * SS), fill=MUTE)
+    d.text((sx, sy + 340 * SS), "Japan and the world, read through public data", font=font(SANS, 52 * SS), fill=MUTE)
     img = img.resize((w, h), Image.LANCZOS)
     img.save(out / "banner_2560x1440.png")
     img.resize((1280, 720), Image.LANCZOS).save(out / "banner_preview.png")

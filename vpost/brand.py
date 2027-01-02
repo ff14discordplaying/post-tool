@@ -54,7 +54,15 @@ def apply(channel: str, token: str, profile: dict, banner: Path = None) -> list:
                    raw=banner.read_bytes(), ctype="image/png")
         bs.setdefault("image", {})["bannerExternalUrl"] = up["url"]
         done.append("バナー")
-    _call("PUT", f"{API}/channels?part=brandingSettings", token, {"id": item["id"], "brandingSettings": bs})
+    body = {"id": item["id"], "brandingSettings": bs}
+    part = "brandingSettings"
+    loc = profile.get("localizations")
+    if loc:   # 英語など、言葉ごとの名前と説明(海外の人には、その言葉で見える)
+        ch["defaultLanguage"] = profile.get("language", "ja")
+        body["localizations"] = {k: {"title": v["title"][:100], "description": v["description"][:4900]} for k, v in loc.items()}
+        part += ",localizations"
+        done.append("英語の名前と説明")
+    _call("PUT", f"{API}/channels?part={part}", token, body)
     done[:0] = ["概要欄", "キーワード"]
     return done
 

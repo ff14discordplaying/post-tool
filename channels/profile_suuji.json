@@ -1,4 +1,11 @@
 {
-  "description": "世界の公開データから、ふしぎな事実を見つけて、自分の見方といっしょにお届けします。\n\n日本は、世界の中でどこに立っているのか。生まれる子どもの数、寿命、暮らしのお金、電気、インターネット。数字を並べると、ニュースだけでは見えない形が見えてきます。\n\n■毎回かならずやること\n・数字は、世界銀行などの公開データから作ります。出どころは、画面と説明欄に書きます。\n・データで言えること、言えないことを、分けて話します。\n・理由や原因は、推測だと分かるように話します。\n\n■投稿\n横の解説動画を、週に2本ほど。縦のショートを、週に3本ほど。\n\n■制作について\n制作に、AIツールを使っています。音声は合成音声です。BGMは自作です。\n\n■データの出どころ\n世界銀行 World Development Indicators (CC BY 4.0)。\n\nこの動画は、投資や医療などの助言ではありません。",
-  "keywords": ["データ", "統計", "日本", "世界", "経済", "人口", "数字", "比較"]
+  "language": "ja",
+  "description": "世界の公開データから、ふしぎな事実を見つけて、自分の見方といっしょにお届けします。\n\n日本は、世界の中でどこに立っているのか。生まれる子どもの数、寿命、暮らしのお金、電気、インターネット。数字を並べると、ニュースだけでは見えない形が見えてきます。\n\n■毎回かならずやること\n・数字は、世界銀行などの公開データから作ります。出どころは、画面と説明欄に書きます。\n・データで言えること、言えないことを、分けて話します。\n・理由や原因は、推測だと分かるように話します。\n\n■投稿\n横の解説動画を、週に2本ほど。縦のショートを、週に3本ほど。\n\n■制作について\n制作に、AIツールを使っています。音声は合成音声です。BGMは自作です。\n\n■データの出どころ\n世界銀行 World Development Indicators (CC BY 4.0)。\n\nこの動画は、投資や医療などの助言ではありません。\n\n---\nEnglish: videos are in Japanese with English dubbing, English titles and bilingual on-screen text.",
+  "keywords": ["data", "statistics", "Japan", "world", "economy", "population", "データ", "統計", "数字", "比較"],
+  "localizations": {
+    "en": {
+      "title": "The Numbers Behind",
+      "description": "Japan and the world, read through public data.\n\nWhere does Japan really stand? Births, life expectancy, income, electricity, the internet. Put the numbers side by side and shapes appear that the news alone does not show.\n\nWhat we do in every video:\n- Every number comes from public data such as the World Bank. Sources are shown on screen and in the description.\n- We separate what the data can show from what it cannot.\n- Causes are offered as hypotheses, and we say so.\n\nSchedule: about two long explainers and three Shorts a week.\n\nAbout production: AI tools are used to make these videos. The narration is a synthetic voice. The music is original.\n\nData source: World Bank, World Development Indicators (CC BY 4.0).\n\nNothing here is investment or medical advice.\n\nVideos are made in Japanese and available with English dubbing, English titles and bilingual on-screen text."
+    }
+  }
 }

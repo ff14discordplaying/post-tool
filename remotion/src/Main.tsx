@@ -3,7 +3,7 @@ import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentF
 
 import {ChartScene, ChartSpec} from './Chart';
 
-export type Scene = {text: string; audio: string; frames: number; image?: string; credit?: string; chart?: ChartSpec};
+export type Scene = {text: string; text_en?: string; audio: string; frames: number; image?: string; credit?: string; chart?: ChartSpec};
 export type Props = {title: string; folder: string; scenes: Scene[]; bgm?: string; brand?: string};
 
 // 背景は画像(なければ濃い青)。文字は白+黒ふち。乱数や時刻は使わない(同じ絵が出る)。
@@ -21,7 +21,7 @@ const SceneView: React.FC<{scene: Scene; folder: string; title: string; brand: s
     return (
       <AbsoluteFill>
         {scene.audio ? <Audio src={staticFile(`${folder}/${scene.audio}`)} /> : null}
-        <ChartScene chart={scene.chart} text={scene.text} frames={scene.frames} brand={brand} />
+        <ChartScene chart={scene.chart} text={scene.text} text_en={scene.text_en} frames={scene.frames} brand={brand} />
       </AbsoluteFill>
     );
   }

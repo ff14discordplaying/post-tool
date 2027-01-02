@@ -230,7 +230,7 @@ def cmd_episode(a):
                 try:
                     from . import thumb, youtube
                     first = next((s["chart"] for s in ep["scenes"] if s["chart"]["type"] == "line"), None)
-                    youtube.set_thumbnail(cid, d["youtube_id"], thumb.make(ep["title"], first, j / "thumb.png"))
+                    youtube.set_thumbnail(cid, d["youtube_id"], thumb.make(ep.get("title_en") or ep["title"], first, j / "thumb.png"))
                     print("サムネイルを付けました")
                 except Exception as e:
                     print("サムネイルは付けられませんでした:", str(e)[:120])

@@ -22,6 +22,8 @@ def build_props(script: dict, audio: list, images: list = None, bgm: str = None,
             sc.update(image=im["file"], credit=im["credit"])
         if s.get("chart"):   # データの場面(グラフ・数字)
             sc["chart"] = s["chart"]
+        if s.get("text_en"):   # 英語の字幕(海外の人向け)
+            sc["text_en"] = s["text_en"]
         scenes.append(sc)
     props = {"title": script["title"], "scenes": scenes}
     if wide:

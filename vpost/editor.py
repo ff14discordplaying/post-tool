@@ -92,7 +92,7 @@ JSON だけを返す(説明や ``` は付けない):
  "post_text_en": "English description (under 300 chars)",
  "insight": "自分の見方(1文)", "limit": "このデータで言えないこと(1文)",
  "angle": "今回の切り口を10字程度で",
- "scenes": [{{"text": "ナレーション", "yomi": "読みが難しい時だけ、ひらがな読み(なければ空)", "chart": {{...}}}}, ...]}}
+ "scenes": [{{"text": "ナレーション", "text_en": "その場面の英語の字幕(自然な英語。数字と年は日本語の文と同じ。1場面 {maxe} 字以内)", "yomi": "読みが難しい時だけ、ひらがな読み(なければ空)", "chart": {{...}}}}, ...]}}
 """
 
 FORMATS = {
@@ -153,7 +153,8 @@ def build_scenes(topic: dict, data: dict, raw_scenes: list) -> tuple:
         except (dataset.DataError, KeyError, ValueError) as e:
             probs.append(f"場面{i}: グラフを作れません({e})")
             continue
-        out.append({"text": str(s.get("text", "")).strip(), "yomi": str(s.get("yomi", "") or "").strip(), "chart": spec})
+        out.append({"text": str(s.get("text", "")).strip(), "text_en": str(s.get("text_en", "") or "").strip(),
+                    "yomi": str(s.get("yomi", "") or "").strip(), "chart": spec})
     return out, probs
 
 
@@ -173,6 +174,15 @@ def validate(ep: dict, nums: set, years: range, maxc: int, lo: int, hi: int) -> 
             errs.append(f"場面{i}: 文がありません")
         if len(t) > maxc:
             errs.append(f"場面{i}: {maxc}字を超えています")
+        te = s.get("text_en", "")
+        if not te:
+            errs.append(f"場面{i}: 英語の字幕(text_en)がありません")
+        elif len(te) > 2 * maxc:
+            errs.append(f"場面{i}: 英語の字幕が長すぎます")
+        else:
+            bad_en = dataset.check_numbers(te, nums, years)
+            if bad_en:
+                errs.append(f"場面{i}: 英語の字幕に、渡していない数字があります: {', '.join(bad_en)}")
         bad = dataset.check_numbers(t, nums, years)
         if bad:
             errs.append(f"場面{i}: 渡していない数字があります: {', '.join(bad)}")
@@ -200,7 +210,7 @@ def write_episode(ch: dict, topic: dict, fmt: str, used: list, today: date, clau
     prompt = PROMPT.format(
         title=topic["title"], unit=topic["unit"], fmt_desc=desc.format(sec=sec, lo=lo, hi=hi), structure=STRUCTURES[struct],
         facts="\n".join("- " + f for f in facts), recent="、".join(u.get("angle", "") for u in used[-6:] if u.get("angle")) or "なし",
-        hints=tuning.hint_block(ch["id"]), ban="、".join(BAN), maxc=maxc, style=STYLE,
+        hints=tuning.hint_block(ch["id"]), ban="、".join(BAN), maxc=maxc, maxe=2 * maxc, style=STYLE,
         countries="、".join(f"{c}={dataset.name(c)}" for c in cs), y0=years_all[0], y1=y_last)
     last_err = []
     for attempt in range(3):

@@ -3,17 +3,20 @@ import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remoti
 
 // データの場面。数字は Python 側で本物のデータから作って渡す(ここでは作文しない)。
 // 見た目は「新聞・雑誌の図」: 生成り色の紙、墨の文字、1色だけの強調(朱)、細い線、直接ラベル。
-export type Series = {name: string; color: string; highlight?: boolean; points: [number, number][]; last: string};
-export type Bar = {name: string; color: string; value: number; label: string; highlight?: boolean};
+// 海外の人にも読めるよう、題・単位・国名・字幕は、日本語と英語を並べる。
+export type Series = {name: string; name_en?: string; color: string; highlight?: boolean; points: [number, number][]; last: string};
+export type Bar = {name: string; name_en?: string; color: string; value: number; label: string; highlight?: boolean};
 export type ChartSpec = {
   type: 'line' | 'bar' | 'number';
   title: string;
+  title_en?: string;
   unit: string;
+  unit_en?: string;
   source: string;
   series?: Series[];
   bars?: Bar[];
   year?: number;
-  big?: {value: string; label: string};
+  big?: {value: string; label: string; label_en?: string};
 };
 
 const SANS = '"Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
@@ -35,7 +38,7 @@ const niceMax = (v: number): number => {
 const fmt = (v: number): string =>
   Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1).replace(/\.0$/, '');
 
-export const ChartScene: React.FC<{chart: ChartSpec; text: string; frames: number; brand: string}> = ({chart, text, frames, brand}) => {
+export const ChartScene: React.FC<{chart: ChartSpec; text: string; text_en?: string; frames: number; brand: string}> = ({chart, text, text_en, frames, brand}) => {
   const frame = useCurrentFrame();
   const {width: W, height: H} = useVideoConfig();
   const wide = W > H;
@@ -44,8 +47,8 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; frames: numbe
   const draw = interpolate(frame, [8, Math.max(20, Math.min(frames * 0.75, 170))], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const capIn = interpolate(frame, [4, 14], [0, 1], {extrapolateRight: 'clamp'});
 
-  const L = (wide ? 150 : 110) * u, R = (wide ? 330 : 250) * u;
-  const T = (wide ? 230 : 370) * u, B = (wide ? 330 : 520) * u;
+  const L = (wide ? 150 : 110) * u, R = (wide ? 380 : 290) * u;
+  const T = (wide ? 270 : 420) * u, B = (wide ? 360 : 560) * u;
   const cw = W - L - R, ch = H - T - B;
   const other = (i: number) => OTHERS[i % OTHERS.length];
 
@@ -82,31 +85,37 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; frames: numbe
         {styled.map(({s, col}) => {
           const lp = s.points[s.points.length - 1];
           const op = interpolate(draw, [0.9, 1], [0, 1], {extrapolateLeft: 'clamp'});
+          const x = X(lp[0]) + 20 * u, y = Y(lp[1]);
           return (
             <g key={s.name} opacity={op}>
-              <circle cx={X(lp[0])} cy={Y(lp[1])} r={(s.highlight ? 9 : 6) * u} fill={col} />
-              <text x={X(lp[0]) + 20 * u} y={Y(lp[1]) + 9 * u} fill={col} fontSize={(s.highlight ? 32 : 26) * u} fontWeight={s.highlight ? 900 : 700}
-                fontFamily={SANS}>{s.name}  {s.last}</text>
+              <circle cx={X(lp[0])} cy={y} r={(s.highlight ? 9 : 6) * u} fill={col} />
+              <text x={x} y={y + 4 * u} fill={col} fontSize={(s.highlight ? 30 : 25) * u} fontWeight={s.highlight ? 900 : 700} fontFamily={SANS}>
+                {s.name}  {s.last}
+              </text>
+              {s.name_en ? <text x={x} y={y + 30 * u} fill={col} fontSize={20 * u} fontFamily={SANS}>{s.name_en}</text> : null}
             </g>
           );
         })}
       </svg>
     );
   } else if (chart.type === 'bar' && chart.bars?.length) {
+    const Lb = (wide ? 400 : 300) * u, Rb = (wide ? 200 : 150) * u;
+    const cwb = W - Lb - Rb;
     const mx = niceMax(Math.max(...chart.bars.map((b) => b.value)));
     const gap = Math.min(ch / chart.bars.length, 150 * u);
     body = (
       <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
-        <line x1={L} x2={L} y1={T} y2={T + gap * chart.bars.length} stroke={INK} strokeWidth={2 * u} />
+        <line x1={Lb} x2={Lb} y1={T} y2={T + gap * chart.bars.length} stroke={INK} strokeWidth={2 * u} />
         {chart.bars.map((b, i) => {
-          const w = (b.value / mx) * cw * draw;
-          const y = T + i * gap + gap * 0.18, h = gap * 0.64;
+          const w = (b.value / mx) * cwb * draw;
+          const y = T + i * gap + gap * 0.16, h = gap * 0.68;
           const hi = b.color === '#FACC15';   // データ側で日本を黄色にしている。ここでは朱に置きかえる
           return (
             <g key={b.name}>
-              <text x={L - 16 * u} y={y + h / 2 + 10 * u} fill={INK} fontSize={30 * u} textAnchor="end" fontWeight={700} fontFamily={SANS}>{b.name}</text>
-              <rect x={L} y={y} width={Math.max(2, w)} height={h} fill={hi ? ACCENT : other(i)} />
-              <text x={L + w + 14 * u} y={y + h / 2 + 10 * u} fill={hi ? ACCENT : INK} fontSize={32 * u} fontWeight={900} fontFamily={SANS}
+              <text x={Lb - 16 * u} y={y + h / 2 + (b.name_en ? 2 : 10) * u} fill={INK} fontSize={30 * u} textAnchor="end" fontWeight={700} fontFamily={SANS}>{b.name}</text>
+              {b.name_en ? <text x={Lb - 16 * u} y={y + h / 2 + 26 * u} fill={MUTE} fontSize={20 * u} textAnchor="end" fontFamily={SANS}>{b.name_en}</text> : null}
+              <rect x={Lb} y={y} width={Math.max(2, w)} height={h} fill={hi ? ACCENT : other(i)} />
+              <text x={Lb + w + 14 * u} y={y + h / 2 + 10 * u} fill={hi ? ACCENT : INK} fontSize={32 * u} fontWeight={900} fontFamily={SANS}
                 opacity={interpolate(draw, [0.85, 1], [0, 1], {extrapolateLeft: 'clamp'})}>{b.label}</text>
             </g>
           );
@@ -119,29 +128,36 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; frames: numbe
         <div style={{color: ACCENT, fontSize: (wide ? 300 : 240) * u, fontWeight: 900, fontFamily: SERIF, opacity: draw, lineHeight: 1}}>{chart.big.value}</div>
         <div style={{width: 120 * u, height: 4 * u, background: INK, margin: `${24 * u}px 0`}} />
         <div style={{color: INK, fontSize: 44 * u, fontWeight: 700, fontFamily: SANS}}>{chart.big.label}</div>
+        {chart.big.label_en ? <div style={{color: MUTE, fontSize: 30 * u, fontFamily: SANS, marginTop: 6 * u}}>{chart.big.label_en}</div> : null}
       </AbsoluteFill>
     );
   }
 
   return (
     <AbsoluteFill style={{backgroundColor: PAPER, opacity: fade}}>
-      {/* 見出し: 朱の小さな四角 + 題(明朝) */}
       <div style={{position: 'absolute', top: 64 * u, left: 70 * u, display: 'flex', alignItems: 'center', gap: 14 * u}}>
         <div style={{width: 18 * u, height: 18 * u, background: ACCENT}} />
-        <div style={{color: MUTE, fontSize: 26 * u, fontWeight: 700, letterSpacing: 2 * u, fontFamily: SANS}}>{brand}</div>
+        <div style={{color: MUTE, fontSize: 26 * u, fontWeight: 700, letterSpacing: 2 * u, fontFamily: SANS}}>{brand}  /  THE NUMBERS BEHIND</div>
       </div>
-      <div style={{position: 'absolute', top: 112 * u, left: 70 * u, right: 70 * u, color: INK, fontSize: (wide ? 64 : 66) * u,
+      <div style={{position: 'absolute', top: 108 * u, left: 70 * u, right: 70 * u, color: INK, fontSize: (wide ? 60 : 62) * u,
         fontWeight: 900, fontFamily: SERIF, lineHeight: 1.2}}>{chart.title}</div>
-      <div style={{position: 'absolute', top: (wide ? 190 : 200) * u, left: 70 * u, color: MUTE, fontSize: 28 * u, fontFamily: SANS}}>{chart.unit}</div>
+      {chart.title_en ? (
+        <div style={{position: 'absolute', top: (wide ? 182 : 190) * u, left: 70 * u, right: 70 * u, color: INK, fontSize: 30 * u, fontWeight: 700, fontFamily: SANS}}>{chart.title_en}</div>
+      ) : null}
+      <div style={{position: 'absolute', top: (wide ? 226 : 236) * u, left: 70 * u, right: 70 * u, color: MUTE, fontSize: 24 * u, fontFamily: SANS}}>
+        {chart.unit}{chart.unit_en ? `  /  ${chart.unit_en}` : ''}
+      </div>
       {body}
-      {/* 字幕: ふち取りなし。左に朱の線 */}
-      <div style={{position: 'absolute', bottom: (wide ? 92 : 240) * u, left: 70 * u, right: 70 * u, display: 'flex', gap: 22 * u,
+      <div style={{position: 'absolute', bottom: (wide ? 96 : 200) * u, left: 70 * u, right: 70 * u, display: 'flex', gap: 22 * u,
         opacity: capIn, transform: `translateY(${(1 - capIn) * 12 * u}px)`}}>
         <div style={{width: 8 * u, background: ACCENT, flexShrink: 0}} />
-        <div style={{color: INK, fontSize: (wide ? 46 : 54) * u, fontWeight: 700, lineHeight: 1.4, fontFamily: SANS}}>{text}</div>
+        <div>
+          <div style={{color: INK, fontSize: (wide ? 42 : 48) * u, fontWeight: 700, lineHeight: 1.4, fontFamily: SANS}}>{text}</div>
+          {text_en ? <div style={{color: MUTE, fontSize: (wide ? 28 : 32) * u, lineHeight: 1.35, fontFamily: SANS, marginTop: 8 * u}}>{text_en}</div> : null}
+        </div>
       </div>
       <div style={{position: 'absolute', bottom: 64 * u, left: 70 * u, right: 70 * u, height: 1.5 * u, background: RULE}} />
-      <div style={{position: 'absolute', bottom: 22 * u, left: 70 * u, color: MUTE, fontSize: 22 * u, fontFamily: SANS}}>出典: {chart.source}</div>
+      <div style={{position: 'absolute', bottom: 22 * u, left: 70 * u, color: MUTE, fontSize: 22 * u, fontFamily: SANS}}>出典 / Source: {chart.source}</div>
     </AbsoluteFill>
   );
 };

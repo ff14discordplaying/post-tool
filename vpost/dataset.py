@@ -163,11 +163,12 @@ def chart_line(topic: dict, data: dict, countries: list, y0: int, y1: int, highl
         pts = [[y, round(v, 3)] for y, v in sorted(data[c].items()) if y0 <= y <= y1]
         if len(pts) < 2:
             continue
-        series.append({"name": name(c), "color": _color(i, c, highlight), "highlight": c == highlight,
+        series.append({"name": name(c), "name_en": name(c, "en"), "color": _color(i, c, highlight), "highlight": c == highlight,
                        "points": pts, "last": fv(pts[-1][1], dec)})
     if not series:
         raise DataError("グラフにする点がありません")
-    return {"type": "line", "title": title or topic["title"], "unit": topic["unit"], "source": SOURCE, "series": series}
+    return {"type": "line", "title": title or topic["title"], "title_en": topic.get("title_en", ""), "unit": topic["unit"],
+            "unit_en": topic.get("unit_en", ""), "source": SOURCE, "series": series}
 
 
 def chart_bar(topic: dict, data: dict, countries: list, year: int, highlight: str = "JPN", title: str = None) -> dict:
@@ -176,13 +177,16 @@ def chart_bar(topic: dict, data: dict, countries: list, year: int, highlight: st
     rows.sort(key=lambda r: -r[1])
     if not rows:
         raise DataError("棒グラフにする値がありません")
-    return {"type": "bar", "title": title or f"{topic['title']}({year}年)", "unit": topic["unit"], "source": SOURCE, "year": year,
-            "bars": [{"name": name(c), "color": _color(i, c, highlight), "value": round(v, 3), "label": fv(v, dec)}
+    return {"type": "bar", "title": title or f"{topic['title']}({year}年)", "title_en": f"{topic.get('title_en', '')} ({year})",
+            "unit": topic["unit"], "unit_en": topic.get("unit_en", ""), "source": SOURCE, "year": year,
+            "bars": [{"name": name(c), "name_en": name(c, "en"), "color": _color(i, c, highlight), "value": round(v, 3), "label": fv(v, dec)}
                      for i, (c, v) in enumerate(rows)]}
 
 
 def chart_number(topic: dict, data: dict, country: str, year: int, label: str = None) -> dict:
     dec = topic.get("decimals", 1)
     v = data[country][year]
-    return {"type": "number", "title": topic["title"], "unit": f"{name(country)} {year}年", "source": SOURCE,
-            "big": {"value": fv(v, dec) + topic.get("short_unit", ""), "label": label or f"{name(country)}の{topic['title']}"}}
+    return {"type": "number", "title": topic["title"], "title_en": topic.get("title_en", ""),
+            "unit": f"{name(country)} {year}年", "unit_en": f"{name(country, 'en')} {year}", "source": SOURCE,
+            "big": {"value": fv(v, dec) + topic.get("short_unit", ""), "label": label or f"{name(country)}の{topic['title']}",
+                    "label_en": f"{name(country, 'en')}: {topic.get('title_en', '')}"}}
