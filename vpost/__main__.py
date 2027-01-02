@@ -226,6 +226,14 @@ def cmd_episode(a):
         if d["status"] == "published":
             print("公開しました:", d["url"])
             tuning.record_video(cid, {"name": topic["title"], "field": topic.get("field", "")}, today, fmt, ep["title"], d["youtube_id"])
+            if fmt == "long":   # 横動画には、題と本物のグラフのサムネイルを付ける(失敗しても動画はそのまま)
+                try:
+                    from . import thumb, youtube
+                    first = next((s["chart"] for s in ep["scenes"] if s["chart"]["type"] == "line"), None)
+                    youtube.set_thumbnail(cid, d["youtube_id"], thumb.make(ep["title"], first, j / "thumb.png"))
+                    print("サムネイルを付けました")
+                except Exception as e:
+                    print("サムネイルは付けられませんでした:", str(e)[:120])
         else:
             print("公開せず保留:", d.get("hold_reason"))
     print(f"動画: {out}({total:.0f}秒)")

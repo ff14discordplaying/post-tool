@@ -146,6 +146,21 @@ def analytics(channel: str, start: str, end: str, max_results: int = 50) -> list
     return [dict(zip(cols, row)) for row in data.get("rows", [])]
 
 
+def set_thumbnail(channel: str, video_id: str, png: Path) -> None:
+    """動画のサムネイルを付ける(アップロードの権限でできる)。2MB まで。"""
+    data = png.read_bytes()
+    if len(data) > 2 * 1024 * 1024:
+        raise YouTubeError("サムネイルが 2MB を超えています")
+    req = urllib.request.Request(
+        "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId="
+        + urllib.parse.quote(video_id), data=data, method="POST",
+        headers={"Authorization": "Bearer " + _access_token(channel), "Content-Type": "image/png"})
+    try:
+        urllib.request.urlopen(req, timeout=120).read()
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"サムネイルを付けられませんでした(HTTP {e.code}){_reason(e)}") from None
+
+
 def _env_refresh(channel: str) -> str:
     """クラウド用: 環境変数(GitHub の秘密)から更新用の鍵を読む。名前に TOKEN を含むので AI には渡らない。"""
     return os.environ.get("YT_REFRESH_TOKEN_" + re.sub(r"[^A-Z0-9]", "_", channel.upper()), "")
