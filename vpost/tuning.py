@@ -11,7 +11,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import config, script as sc
+from . import config, script as sc, slots
 
 MIN_VIDEOS = 5        # これより少ない週は、調整しない(数が少ないと偶然に振り回される)
 MAX_HINTS = 5
@@ -146,7 +146,7 @@ def analyze(ch: dict, rows: list, known_fields: set, claude_fn=sc.call_claude) -
     new = {"hints": clean_hints(res.get("hints")) or prev["hints"],
            "prefer_fields": clean_fields(res.get("prefer_fields"), known_fields),
            "avoid_fields": clean_fields(res.get("avoid_fields"), known_fields),
-           "updated": date.today().isoformat()}
+           "updated": slots.jst_today().isoformat()}
     new["avoid_fields"] = [f for f in new["avoid_fields"] if f not in new["prefer_fields"]]
     summary = sc.mask(str(res.get("summary", ""))[:200])
     return {"tuning": new, "summary": summary}

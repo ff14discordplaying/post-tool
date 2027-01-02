@@ -4,7 +4,7 @@ name: weekly-review
 # 読むだけ(アナリティクスの読み取り権限)。YouTube には何も書かない。
 on:
   schedule:
-    - cron: "23 12 * * 0"
+    - cron: "23 12,14,16 * * 0"   # 日曜 21:23 から。抜けても次の回で取り返す(済んでいれば何もしない)
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
       - name: 1週間の反応を見て、調整する
         env:
           VPOST_CLOUD: "1"
+          VPOST_GUARD: "1"
           PYTHONIOENCODING: utf-8
           CH: ${{ matrix.channel }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}

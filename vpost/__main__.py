@@ -1,6 +1,7 @@
 """使い方: python -m vpost <new|draft|check|voice|render|run|approve|export|sweep> ..."""
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -8,7 +9,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import aiimage, config, daily, images, posting, readcheck, render as rd, script as sc, tuning, voice
+from . import aiimage, config, daily, images, posting, readcheck, render as rd, script as sc, slots, tuning, voice
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -119,9 +120,8 @@ def build_backgrounds(scenes: list, dest: Path, style: str = "", person_en: str 
 
 def cmd_daily(a):
     """チャンネルのテーマで、今日の1本を承認待ちまで作る。"""
-    from datetime import date
     ch = daily.load_channel(a.channel)
-    today = date.today()
+    today = slots.jst_today()   # 日本の日付で数える(クラウドの時計は世界標準時のため)
     hist = daily.load_history(ch["id"])
     person = {"name": a.person, "field": "指定"} if a.person else daily.pick_person(ch, hist, today)
     jid = f"{ch['id']}-{today:%Y%m%d}" + (f"-{a.slot}" if a.slot else "")
@@ -159,6 +159,7 @@ def cmd_daily(a):
         if d["status"] == "published":
             print("公開しました:", d["url"])
             tuning.record_video(ch["id"], person, today, a.slot, data["title"], d["youtube_id"])
+            slots.mark(ch["id"], slots.key_for(a.slot or "am", today), d["youtube_id"])   # この枠は済み
         else:
             print("公開せず保留:", d.get("hold_reason"))
             if config.CLOUD:   # クラウドには保留の動画を残せない: 別の人でやり直す(最大3回)
@@ -183,11 +184,10 @@ def _episodes_path(cid: str) -> Path:
 
 def cmd_episode(a):
     """編集長チャンネルの1本(横動画 long / ショート short)を、企画から投稿まで作る。"""
-    from datetime import date
     from . import dataset, editor
     ch = daily.load_channel(a.channel)
     fmt = a.format
-    today = date.today()
+    today = slots.jst_today()
     cid = ch["id"]
     p = _episodes_path(cid)
     used = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
@@ -226,6 +226,7 @@ def cmd_episode(a):
         if d["status"] == "published":
             print("公開しました:", d["url"])
             tuning.record_video(cid, {"name": topic["title"], "field": topic.get("field", "")}, today, fmt, ep["title"], d["youtube_id"])
+            slots.mark(cid, slots.key_for(fmt, today), d["youtube_id"])   # この枠は済み
             if fmt == "long":   # 横動画には、題と本物のグラフのサムネイルを付ける(失敗しても動画はそのまま)
                 try:
                     from . import thumb, youtube
@@ -243,7 +244,12 @@ def cmd_episode(a):
 
 def cmd_weekly(a):
     """1週間の反応を見て、次の週の台本と話題の選び方を調整する。"""
-    print(tuning.weekly(daily.load_channel(a.channel)))
+    ch = daily.load_channel(a.channel)
+    today = slots.jst_today()
+    if os.environ.get("VPOST_GUARD") == "1" and tuning.load(ch["id"]).get("updated") == today.isoformat():
+        print("今日は、もう見直し済みです")   # 予約をずらして何度か入れているため
+        return
+    print(tuning.weekly(ch, today))
 
 
 def cmd_brand(a):

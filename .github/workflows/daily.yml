@@ -1,10 +1,14 @@
 name: daily-post
 
-# 日本時間 7:07(UTC 22:07)と 20:07(UTC 11:07)。毎時0分は混むので、ずらしてある。GitHub の予約は、混むと大きくおくれることがある。
+# 朝の枠: 日本時間 7:07〜10:07、夜の枠: 20:07〜23:07。
+# GitHub の予約は、混むと大きくおくれたり、抜けたりする。そこで1時間ごとに4回入れておく。
+# 各回は、その枠が済んでいれば何もしない(state/_channels/<ch>/posted.json を見る)。
 on:
   schedule:
-    - cron: "7 22 * * *"
-    - cron: "7 11 * * *"
+    - cron: "7 22,23 * * *"   # 朝: 7:07, 8:07 (JST)
+    - cron: "7 0,1 * * *"     # 朝: 9:07, 10:07
+    - cron: "7 11,12 * * *"   # 夜: 20:07, 21:07
+    - cron: "7 13,14 * * *"   # 夜: 22:07, 23:07
   workflow_dispatch:
     inputs:
       channel:
@@ -23,7 +27,7 @@ on:
         default: ""
 
 permissions:
-  contents: write   # state/(いつ誰を使ったかの記録)を保存するため。これ以外の権限は持たない
+  contents: write   # state/(記録)を保存するため。これ以外の権限は持たない
 
 jobs:
   post:
@@ -33,33 +37,37 @@ jobs:
       fail-fast: false
       matrix:
         channel: [meigen, hakken, zatsugaku, sekai]
-    # 同じ枠を二重に走らせない
+    # 同じチャンネルは、1つずつ順番に(おくれて重なっても、二重に投稿しない)
     concurrency:
-      group: post-${{ matrix.channel }}-${{ github.event.schedule || github.event.inputs.slot }}
+      group: post-${{ matrix.channel }}
       cancel-in-progress: false
     steps:
-      - name: 手動実行で選んだチャンネル以外は何もしない
+      - uses: actions/checkout@v4
+
+      - name: やるべき枠か決める
         id: gate
         env:
           EVENT: ${{ github.event_name }}
           PICK: ${{ github.event.inputs.channel }}
           MINE: ${{ matrix.channel }}
-          SCHEDULE: ${{ github.event.schedule }}
           SLOT_IN: ${{ github.event.inputs.slot }}
         run: |
           run=yes
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$PICK" != "$MINE" ]; then run=no; fi
-          slot=""
-          if [ "$EVENT" = "schedule" ]; then
-            if [ "$SCHEDULE" = "7 11 * * *" ]; then slot="pm"; fi
+          slot=am
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$PICK" != "$MINE" ]; then run=no; fi
+            if [ "$SLOT_IN" = "pm" ]; then slot=pm; fi
           else
-            if [ "$SLOT_IN" = "pm" ]; then slot="pm"; fi
+            h=$(date -u +%H)
+            case "$h" in 11|12|13|14) slot=pm ;; esac
+            key="$(TZ=Asia/Tokyo date +%F)-$slot"
+            if python3 -c "import json,sys; d=json.load(open('state/_channels/$MINE/posted.json')); sys.exit(0 if '$key' in d else 1)" 2>/dev/null; then
+              echo "この枠($key)は、もう済んでいます"
+              run=no
+            fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "slot=$slot" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v4
-        if: steps.gate.outputs.run == 'yes'
+          echo "slot=$( [ "$slot" = "pm" ] && echo pm || echo '' )" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.run == 'yes'
