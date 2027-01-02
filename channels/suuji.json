@@ -5,6 +5,7 @@
   "theme": "世界の公開データから、ふしぎな事実を見つけて、自分の見方といっしょに伝える(日本と世界)",
   "model": "sonnet",
   "language": "ja",
+  "schedule": {"short": "12:30", "long": "19:00"},
   "avoid_repeat_days": 90,
   "formats": {
     "long": {"scenes": [16, 22], "wide": true},

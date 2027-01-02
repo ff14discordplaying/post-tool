@@ -1,73 +1,52 @@
-name: daily-post
+name: produce
 
-# 朝の枠: 日本時間 7:07〜10:07、夜の枠: 20:07〜23:07。
-# GitHub の予約は、混むと大きくおくれたり、抜けたりする。そこで1時間ごとに4回入れておく。
-# 各回は、その枠が済んでいれば何もしない(state/_channels/<ch>/posted.json を見る)。
+# 毎時07分に、各チャンネルの「まだ作っていない公開枠」を調べ、あれば1本作って、YouTube の予約公開に入れる。
+# 公開の時刻は、YouTube が、枠の時刻ぴったりに行う。だから、ここが少しおくれても、公開はそろう。
+# 枠は channels/<ch>.json の "schedule"(日本時間)。標準は 朝 7:00 と 夜 20:00。
 on:
   schedule:
-    - cron: "7 22,23 * * *"   # 朝: 7:07, 8:07 (JST)
-    - cron: "7 0,1 * * *"     # 朝: 9:07, 10:07
-    - cron: "7 11,12 * * *"   # 夜: 20:07, 21:07
-    - cron: "7 13,14 * * *"   # 夜: 22:07, 23:07
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       channel:
-        description: "チャンネル"
+        description: "チャンネル(空なら全部)"
         type: choice
-        options: [meigen, hakken, zatsugaku, sekai]
-        default: meigen
-      slot:
-        description: "朝か夜か"
-        type: choice
-        options: [am, pm]
-        default: am
-      person:
-        description: "人を決める(空なら自動)"
-        type: string
+        options: ["", meigen, hakken, zatsugaku, sekai, suuji]
         default: ""
 
 permissions:
-  contents: write   # state/(記録)を保存するため。これ以外の権限は持たない
+  contents: write   # 記録(state/)の保存だけ
 
 jobs:
-  post:
+  produce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        channel: [meigen, hakken, zatsugaku, sekai]
-    # 同じチャンネルは、1つずつ順番に(おくれて重なっても、二重に投稿しない)
+        channel: [meigen, hakken, zatsugaku, sekai, suuji]
     concurrency:
-      group: post-${{ matrix.channel }}
+      group: produce-${{ matrix.channel }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
-      - name: やるべき枠か決める
+      - name: 作る枠があるか
         id: gate
         env:
+          VPOST_CLOUD: "1"
           EVENT: ${{ github.event_name }}
           PICK: ${{ github.event.inputs.channel }}
           MINE: ${{ matrix.channel }}
-          SLOT_IN: ${{ github.event.inputs.slot }}
         run: |
-          run=yes
-          slot=am
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            if [ "$PICK" != "$MINE" ]; then run=no; fi
-            if [ "$SLOT_IN" = "pm" ]; then slot=pm; fi
+          run=no
+          if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$PICK" ] && [ "$PICK" != "$MINE" ]; then
+            run=no
           else
-            h=$(date -u +%H)
-            case "$h" in 11|12|13|14) slot=pm ;; esac
-            key="$(TZ=Asia/Tokyo date +%F)-$slot"
-            if python3 -c "import json,sys; d=json.load(open('state/_channels/$MINE/posted.json')); sys.exit(0 if '$key' in d else 1)" 2>/dev/null; then
-              echo "この枠($key)は、もう済んでいます"
-              run=no
-            fi
+            run=$(python3 -m vpost open-slot "$MINE" 2>/dev/null | tail -n 1)
           fi
+          echo "作る枠: $run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "slot=$( [ "$slot" = "pm" ] && echo pm || echo '' )" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.run == 'yes'
@@ -100,30 +79,27 @@ jobs:
           path: ~/.cache/huggingface
           key: whisper-small-v1
 
-      - name: 今日の1本を作って公開する
+      - name: 1本作って、予約公開に入れる
         if: steps.gate.outputs.run == 'yes'
         env:
           VPOST_CLOUD: "1"
           PYTHONIOENCODING: utf-8
           CH: ${{ matrix.channel }}
-          SLOT: ${{ steps.gate.outputs.slot }}
-          PERSON: ${{ github.event.inputs.person }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_MEIGEN: ${{ secrets.YT_REFRESH_TOKEN_MEIGEN }}
           YT_REFRESH_TOKEN_HAKKEN: ${{ secrets.YT_REFRESH_TOKEN_HAKKEN }}
           YT_REFRESH_TOKEN_ZATSUGAKU: ${{ secrets.YT_REFRESH_TOKEN_ZATSUGAKU }}
           YT_REFRESH_TOKEN_SEKAI: ${{ secrets.YT_REFRESH_TOKEN_SEKAI }}
+          YT_REFRESH_TOKEN_SUUJI: ${{ secrets.YT_REFRESH_TOKEN_SUUJI }}
           GOOGLE_CLIENT_ID__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_ID__ZATSUGAKU }}
           GOOGLE_CLIENT_SECRET__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_SECRET__ZATSUGAKU }}
           GOOGLE_CLIENT_ID__SEKAI: ${{ secrets.GOOGLE_CLIENT_ID__SEKAI }}
           GOOGLE_CLIENT_SECRET__SEKAI: ${{ secrets.GOOGLE_CLIENT_SECRET__SEKAI }}
+          GOOGLE_CLIENT_ID__SUUJI: ${{ secrets.GOOGLE_CLIENT_ID__SUUJI }}
+          GOOGLE_CLIENT_SECRET__SUUJI: ${{ secrets.GOOGLE_CLIENT_SECRET__SUUJI }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          args=("$CH")
-          if [ -n "$SLOT" ]; then args+=(--slot "$SLOT"); fi
-          if [ -n "$PERSON" ]; then args+=(--person "$PERSON"); fi
-          python -m vpost daily "${args[@]}"
+        run: python -m vpost produce "$CH"
 
       - name: 記録を保存する
         if: always() && steps.gate.outputs.run == 'yes'

@@ -72,7 +72,7 @@ def export(job: Path) -> Path:
 STOP_FILE = config.DATA / "STOP"   # このファイルがあると、自動の公開をすべて止める
 
 
-def auto_publish(job: Path, channel: str, yt_cfg: dict, uploader=None) -> dict:
+def auto_publish(job: Path, channel: str, yt_cfg: dict, uploader=None, publish_at: str = None) -> dict:
     """承認なしの自動公開。確認係の指摘がない動画だけ。指摘があれば承認待ちのまま残す。"""
     from . import youtube
     d = read(job)
@@ -94,15 +94,18 @@ def auto_publish(job: Path, channel: str, yt_cfg: dict, uploader=None) -> dict:
         d.update(status="approved", approved_at=_now(), approved_by="auto")
         write(job, d)
     meta = youtube.build_meta(d, yt_cfg.get("privacy", "public"), yt_cfg.get("tags"),
-                              yt_cfg.get("title_suffix", " #Shorts"))
+                              yt_cfg.get("title_suffix", " #Shorts"), publish_at=publish_at)
     try:
         vid = (uploader or youtube.upload)(channel, job / d["video"], meta)
     except youtube.YouTubeError as e:
         d["hold_reason"] = f"投稿に失敗(あとで publish で再試行できます): {e}"
         write(job, d)
         return d
-    d.update(status="published", published_at=_now(), youtube_id=vid,
-             url=f"https://youtube.com/shorts/{vid}")
+    if publish_at:   # 予約公開: いまは非公開で預け、YouTube が時刻ぴったりに公開する
+        d.update(status="scheduled", scheduled_for=publish_at, youtube_id=vid, url=f"https://youtube.com/shorts/{vid}")
+    else:
+        d.update(status="published", published_at=_now(), youtube_id=vid,
+                 url=f"https://youtube.com/shorts/{vid}")
     d.pop("hold_reason", None)
     write(job, d)
     return d

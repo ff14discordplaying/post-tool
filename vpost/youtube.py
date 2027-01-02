@@ -185,7 +185,7 @@ def _access_token(channel: str) -> str:
                                   "grant_type": "refresh_token"})["access_token"]
 
 
-def build_meta(post: dict, privacy: str = "public", tags: list = None, suffix: str = " #Shorts") -> dict:
+def build_meta(post: dict, privacy: str = "public", tags: list = None, suffix: str = " #Shorts", publish_at: str = None) -> dict:
     title = f"{post['title']}{suffix}"[:100]
     credits = "".join(f"\n- {c}" for c in dict.fromkeys(post.get("credits", [])))
     desc = (f"{post['text']}\n\n{post.get('disclosure', DISCLOSURE)}"
@@ -197,6 +197,9 @@ def build_meta(post: dict, privacy: str = "public", tags: list = None, suffix: s
     meta = {"snippet": {"title": title, "description": desc[:4900], "tags": (tags or [])[:15],
                         "categoryId": "27"},  # 27 = 教育
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
+    if publish_at:   # 予約公開: 非公開で上げて、時刻になったら YouTube が公開する
+        meta["status"]["privacyStatus"] = "private"
+        meta["status"]["publishAt"] = publish_at
     if post.get("language"):   # 元の言葉を伝える(自動吹き替えの精度のため)
         meta["snippet"]["defaultLanguage"] = post["language"]
         meta["snippet"]["defaultAudioLanguage"] = post["language"]

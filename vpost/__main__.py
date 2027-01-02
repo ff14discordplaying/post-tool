@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import aiimage, config, daily, images, posting, readcheck, render as rd, script as sc, slots, tuning, voice
+from . import aiimage, config, daily, images, planner, posting, readcheck, render as rd, script as sc, slots, tuning, voice
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -124,7 +124,11 @@ def cmd_daily(a):
     today = slots.jst_today()   # 日本の日付で数える(クラウドの時計は世界標準時のため)
     hist = daily.load_history(ch["id"])
     person = {"name": a.person, "field": "指定"} if a.person else daily.pick_person(ch, hist, today)
-    jid = f"{ch['id']}-{today:%Y%m%d}" + (f"-{a.slot}" if a.slot else "")
+    slot_key = getattr(a, "key", None)   # produce が決めた枠(例: 2027-01-03-am)
+    jid = (f"{ch['id']}-{slot_key.replace('-', '')}" if slot_key
+           else f"{ch['id']}-{today:%Y%m%d}" + (f"-{a.slot}" if a.slot else ""))
+    at = getattr(a, "at", None)   # 公開する時刻(日本時間)。あれば予約公開
+    publish_at = planner.utc_z(datetime.fromisoformat(at)) if at else None
     j = job_dir(jid)
     if (j / "post.json").exists():
         sys.exit(f"今日の分は作成済みです: {jid}")
@@ -155,11 +159,11 @@ def cmd_daily(a):
     daily.save_history(ch["id"], person, today, jid)
     yt = ch.get("youtube", {})
     if yt.get("auto_publish"):
-        d = posting.auto_publish(j, ch["id"], yt)
-        if d["status"] == "published":
-            print("公開しました:", d["url"])
+        d = posting.auto_publish(j, ch["id"], yt, publish_at=publish_at)
+        if d["status"] in ("published", "scheduled"):
+            print("予約公開に入れました(" + at + " に公開):" if publish_at else "公開しました:", d["url"])
             tuning.record_video(ch["id"], person, today, a.slot, data["title"], d["youtube_id"])
-            slots.mark(ch["id"], slots.key_for(a.slot or "am", today), d["youtube_id"])   # この枠は済み
+            slots.mark(ch["id"], slot_key or slots.key_for(a.slot or "am", today), d["youtube_id"])   # この枠は済み
         else:
             print("公開せず保留:", d.get("hold_reason"))
             if config.CLOUD:   # クラウドには保留の動画を残せない: 別の人でやり直す(最大3回)
@@ -193,7 +197,10 @@ def cmd_episode(a):
     used = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
     topics = {t["id"]: t for t in dataset.topics()}
     topic = topics[a.topic] if a.topic else editor.pick_topic(ch, used, today, tuning.weights(cid))
-    jid = f"{cid}-{today:%Y%m%d}-{fmt}"
+    slot_key = getattr(a, "key", None)
+    at = getattr(a, "at", None)
+    publish_at = planner.utc_z(datetime.fromisoformat(at)) if at else None
+    jid = f"{cid}-{slot_key.replace('-', '')}" if slot_key else f"{cid}-{today:%Y%m%d}-{fmt}"
     n = 1
     while (job_dir(jid) / "post.json").exists():
         n += 1
@@ -222,11 +229,11 @@ def cmd_episode(a):
     yt = dict(ch.get("youtube", {}))
     yt["title_suffix"] = " #shorts" if fmt == "short" else ""
     if yt.get("auto_publish"):
-        d = posting.auto_publish(j, cid, yt)
-        if d["status"] == "published":
-            print("公開しました:", d["url"])
+        d = posting.auto_publish(j, cid, yt, publish_at=publish_at)
+        if d["status"] in ("published", "scheduled"):
+            print("予約公開に入れました(" + at + " に公開):" if publish_at else "公開しました:", d["url"])
             tuning.record_video(cid, {"name": topic["title"], "field": topic.get("field", "")}, today, fmt, ep["title"], d["youtube_id"])
-            slots.mark(cid, slots.key_for(fmt, today), d["youtube_id"])   # この枠は済み
+            slots.mark(cid, slot_key or slots.key_for(fmt, today), d["youtube_id"])   # この枠は済み
             if fmt == "long":   # 横動画には、題と本物のグラフのサムネイルを付ける(失敗しても動画はそのまま)
                 try:
                     from . import thumb, youtube
@@ -240,6 +247,29 @@ def cmd_episode(a):
     print(f"動画: {out}({total:.0f}秒)")
     for n_ in notes:
         print("要確認:", n_)
+
+
+def cmd_produce(a):
+    """空いている一番早い枠の動画を作って、予約公開に入れる(作る時刻は自由。公開は枠の時刻ぴったり)。"""
+    ch = daily.load_channel(a.channel)
+    opens = planner.open_slots(ch)
+    if not opens:
+        print("空いている枠はありません")
+        return
+    name, key, dt = opens[0]
+    print(f"枠: {key}(公開 {dt:%m/%d %H:%M})")
+    ns = argparse.Namespace(channel=ch["id"], person=None, dry=a.dry, at=dt.isoformat(), key=key, slot="", topic=None, format="short")
+    if ch.get("kind") == "editorial":
+        ns.format = "long" if name.startswith("long") else "short"
+        return cmd_episode(ns)
+    ns.slot = "pm" if name == "pm" else ""
+    return cmd_daily(ns)
+
+
+def cmd_open_slot(a):
+    """ワークフローの最初の確認用: 空き枠があれば yes、なければ no を出す(標準ライブラリだけで動く)。"""
+    ch = daily.load_channel(a.channel)
+    print("yes" if planner.open_slots(ch) else "no")
 
 
 def cmd_weekly(a):
@@ -307,6 +337,8 @@ def main(argv=None):
             s.add_argument("--force", action="store_true")
     s = sub.add_parser("yt-auth"); s.add_argument("channel"); s.set_defaults(f=cmd_yt_auth)
     s = sub.add_parser("weekly"); s.add_argument("channel"); s.set_defaults(f=cmd_weekly)
+    s = sub.add_parser("produce"); s.add_argument("channel"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_produce)
+    s = sub.add_parser("open-slot"); s.add_argument("channel"); s.set_defaults(f=cmd_open_slot)
     s = sub.add_parser("episode"); s.add_argument("channel"); s.add_argument("--format", choices=["long", "short"], default="long")
     s.add_argument("--topic"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_episode)
     s = sub.add_parser("brand"); s.add_argument("channel"); s.set_defaults(f=cmd_brand)
