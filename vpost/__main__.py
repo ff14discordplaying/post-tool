@@ -210,7 +210,21 @@ def cmd_episode(a):
         return
     j = job_dir(jid)
     j.mkdir(parents=True, exist_ok=True)
-    ep = editor.write_episode(ch, topic, fmt, used, today)
+    tried = []
+    for _ in range(3):   # データが取れないテーマは飛ばして、別のテーマで作る
+        try:
+            ep = editor.write_episode(ch, topic, fmt, used, today)
+            break
+        except dataset.DataError as e:
+            print("データを取れなかったテーマ:", topic["title"], "/", str(e)[:80])
+            tried.append(topic["id"])
+            rest = [t for t in topics.values() if t["id"] not in tried]
+            if not rest or a.topic:
+                raise
+            topic = rest[len(tried) % len(rest)]
+            print("別のテーマにします:", topic["title"])
+    else:
+        sys.exit("3つのテーマで、データを取れませんでした")
     (j / "script.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
     print("題名:", ep["title"], "/ 切り口:", ep.get("angle"), "/ 型:", ep["structure"])
     audio, notes = readcheck.review_and_fix(ep["scenes"], j / "audio", ch.get("model", "sonnet"))
