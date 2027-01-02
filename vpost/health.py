@@ -23,7 +23,7 @@ def check_tokens(channels=CHANNELS, access=youtube._access_token) -> list:
             access(c)
         except youtube.YouTubeError as e:
             msg = str(e)
-            hint = "サインインのし直しが必要です(yt-auth " + c + ")" if "サインイン" in msg or "invalid_grant" in msg else "鍵の確認が必要です"
+            hint = "サインインのし直しが必要です(yt-auth " + c + ")" if ("サインイン" in msg or "invalid_grant" in msg or "認証" in msg) else "鍵の確認が必要です"
             out.append(f"{c}: YouTube の許可が使えません。{hint}")
         except Exception:
             out.append(f"{c}: YouTube の許可を確認できませんでした(ネットワークの不調かもしれません)")
