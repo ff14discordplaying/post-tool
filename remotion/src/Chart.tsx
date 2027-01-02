@@ -7,7 +7,8 @@ import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remoti
 export type Series = {name: string; name_en?: string; color: string; highlight?: boolean; points: [number, number][]; last: string};
 export type Bar = {name: string; name_en?: string; color: string; value: number; label: string; highlight?: boolean};
 export type ChartSpec = {
-  type: 'line' | 'bar' | 'number' | 'card';
+  type: 'line' | 'bar' | 'number' | 'card' | 'timeline' | 'list';
+  items?: {a: string; b: string}[];   // timeline: a=年や見出し b=短い説明 / list: b=項目
   title: string;
   title_en?: string;
   unit: string;
@@ -129,6 +130,37 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; text_en?: str
         <div style={{width: 120 * u, height: 8 * u, background: ACCENT, marginBottom: 36 * u}} />
         <div style={{color: INK, fontSize: (wide ? 120 : 96) * u, fontWeight: 900, fontFamily: SERIF, lineHeight: 1.2,
           transform: `translateY(${slide * u}px)`, opacity: fade}}>{chart.big.value}</div>
+      </AbsoluteFill>
+    );
+  } else if ((chart.type === 'timeline' || chart.type === 'list') && chart.items?.length) {
+    const n = chart.items.length;
+    const rowH = Math.min(ch / n, (wide ? 120 : 150) * u);
+    const x0 = (wide ? 200 : 120) * u;
+    body = (
+      <AbsoluteFill>
+        {chart.type === 'timeline' ? (
+          <div style={{position: 'absolute', left: x0 + 150 * u, top: T, width: 4 * u, height: rowH * n, background: RULE}} />
+        ) : null}
+        {chart.items.map((it, i) => {
+          const a = interpolate(frame, [10 + i * 10, 22 + i * 10], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+          return (
+            <div key={i} style={{position: 'absolute', left: x0, top: T + i * rowH, height: rowH, display: 'flex', alignItems: 'center',
+              opacity: a, transform: `translateX(${(1 - a) * 30 * u}px)`}}>
+              {chart.type === 'timeline' ? (
+                <>
+                  <div style={{width: 130 * u, textAlign: 'right', color: ACCENT, fontSize: 40 * u, fontWeight: 900, fontFamily: SERIF}}>{it.a}</div>
+                  <div style={{width: 24 * u, height: 24 * u, borderRadius: 24 * u, background: ACCENT, margin: `0 ${28 * u}px`, marginLeft: 14 * u}} />
+                  <div style={{color: INK, fontSize: 38 * u, fontWeight: 700, fontFamily: SANS, maxWidth: W - x0 - 330 * u}}>{it.b}</div>
+                </>
+              ) : (
+                <>
+                  <div style={{width: 20 * u, height: 20 * u, background: ACCENT, marginRight: 28 * u, flexShrink: 0}} />
+                  <div style={{color: INK, fontSize: 42 * u, fontWeight: 700, fontFamily: SANS, maxWidth: W - x0 - 140 * u}}>{it.b}</div>
+                </>
+              )}
+            </div>
+          );
+        })}
       </AbsoluteFill>
     );
   } else if (chart.type === 'number' && chart.big) {

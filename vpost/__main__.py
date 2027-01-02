@@ -296,8 +296,10 @@ def cmd_long(a):
             seen.add(im["file"])
             continue
         imgs[i] = None
+        allowed = s["text"] + " " + " ".join(str(f) for f in ep.get("facts", []))
         key = str(s.get("key") or s["text"][:14]).strip()[:18]
-        s["chart"] = {"type": "card", "title": ep["title"], "unit": "", "source": "", "big": {"value": key, "label": ""}}
+        s["chart"] = (longform.visual_chart(s.get("visual"), ep["title"], allowed)
+                      or {"type": "card", "title": ep["title"], "unit": "", "source": "", "big": {"value": key, "label": ""}})
         cards += 1
     print(f"背景画像: {len(imgs) - cards}/{len(imgs)} 場面(見出しカード {cards})")
     total = sum(x["seconds"] for x in audio)

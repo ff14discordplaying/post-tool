@@ -42,6 +42,8 @@ PROMPT = """あなたは、横型の解説動画(約{sec}秒)の台本作家で�
  "person_en": "主役の英語名(写真の検索に使う)",
  "scenes": [{{"text": "ナレーションと画面の字幕(全角{maxc}字以内)",
              "key": "画面に大きく出す短い見出し(全角16字以内。その場面の要点)",
+             "visual": {{"type": "stat か timeline か list か card", "value": "stat/cardの大きな文字(12字以内)", "label": "statの説明(26字以内)",
+                        "items": [["年や見出し(10字以内)", "短い説明(26字以内)"], ...2〜5個]}},
              "image_query": "写真を探す英語の固有名詞1〜3語(主役本人・場所・建物・物だけ。人物名は主役以外使わない)。場面ごとに、ちがう写真になる、具体的でちがう言葉にする(同じ言葉を続けない)"}}, ...],
  "quotes": [{{"text": "取り上げた名言(台本と同じ文)", "source": "出典(本・講演・年)", "certain": true か false}}],
  "facts": ["台本に書いた事実を1つずつ短く(年・数字を含める)"]}}
@@ -53,6 +55,8 @@ PROMPT = """あなたは、横型の解説動画(約{sec}秒)の台本作家で�
 - 存命の人は、公に確認できる業績だけを前向きに書く。私生活・健康・他人への批判は書かない。
 - 電話・メール・住所・キーは書かない。他人の文章を写さない。自分の言葉で書く。
 - 次の決まり文句は使わない: {ban}
+- visual は、写真が取れなかった場面に出す図解。中の数字と年は、その場面の文か facts にあるものだけ(新しい数字は作らない)。
+  同じ種類(type)を続けない。timeline は年のある話に、list は要点の整理に、stat は大きな数字に使う。
 {style}
 """
 
@@ -79,6 +83,33 @@ def pick_structure(cid: str, recent: list) -> str:
         if s not in recent[-2:]:
             return s
     return order[start % len(order)]
+
+
+def visual_chart(v, title: str, allowed: str):
+    """AI が書いた図解の指定(visual)を、画面用の形にする。数字は、その場面の文か事実の中にあるものだけ。
+    合わなければ None(呼び出し側が、見出しカードにする)。"""
+    if not isinstance(v, dict):
+        return None
+    t = str(v.get("type", ""))
+
+    def ok(s: str, n: int) -> bool:
+        s = str(s).strip()
+        return bool(s) and len(s) <= n and all(x in allowed for x in _nums(s))
+
+    base = {"title": title, "unit": "", "source": ""}
+    if t == "stat" and ok(v.get("value", ""), 12) and ok(v.get("label", ""), 26):
+        return {**base, "type": "number", "big": {"value": str(v["value"]).strip(), "label": str(v["label"]).strip()}}
+    if t in ("timeline", "list"):
+        items = []
+        for it in (v.get("items") or [])[:5]:
+            a, b = (it + ["", ""])[:2] if isinstance(it, list) else ("", "")
+            if not ok(b, 26) or (t == "timeline" and not ok(a, 10)):
+                return None
+            items.append({"a": str(a).strip(), "b": str(b).strip()})
+        return {**base, "type": t, "items": items} if len(items) >= 2 else None
+    if t == "card" and ok(v.get("value", ""), 18):
+        return {**base, "type": "card", "big": {"value": str(v["value"]).strip(), "label": ""}}
+    return None
 
 
 def validate(ep: dict, lo: int, hi: int, maxc: int) -> list:
