@@ -67,14 +67,16 @@ jobs:
           title="【要確認】自動運転に問題があります"
           num=$(gh issue list --state open --search "in:title 自動運転に問題" --json number --jq '.[0].number // empty')
           if grep -q "^- " health.txt; then
-            body="$(cat health.txt)
-
-見つけた時刻: $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') (日本時間)
-直し方は、チャットで私(Kiro)に聞いてください。"
+            {
+              cat health.txt
+              echo
+              echo "見つけた時刻: $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') (日本時間)"
+              echo "直し方は、チャットで私(Kiro)に聞いてください。"
+            } > body.txt
             if [ -z "$num" ]; then
-              gh issue create --title "$title" --body "$body"
+              gh issue create --title "$title" --body-file body.txt
             else
-              gh issue comment "$num" --body "$body"
+              gh issue comment "$num" --body-file body.txt
             fi
           elif [ -n "$num" ]; then
             gh issue comment "$num" --body "直りました。"
