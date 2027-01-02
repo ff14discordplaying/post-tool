@@ -1,0 +1,82 @@
+name: health
+
+# 3時間ごとに、自動運転の健康診断をする。問題があれば、GitHub の「課題(Issue)」を立てる。
+# 立てると、GitHub から、あなたにメールとアプリの通知が届く。直ったら、自動で閉じる。
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 道具を入れる
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: 最近の失敗の数を数える
+        id: fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/produce.yml/runs?status=failure&created=>$since&per_page=50" --jq '.total_count' || echo 0)
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+
+      - name: 診断する
+        env:
+          VPOST_CLOUD: "1"
+          PYTHONIOENCODING: utf-8
+          FAILED: ${{ steps.fails.outputs.n }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_MEIGEN: ${{ secrets.YT_REFRESH_TOKEN_MEIGEN }}
+          YT_REFRESH_TOKEN_HAKKEN: ${{ secrets.YT_REFRESH_TOKEN_HAKKEN }}
+          YT_REFRESH_TOKEN_ZATSUGAKU: ${{ secrets.YT_REFRESH_TOKEN_ZATSUGAKU }}
+          YT_REFRESH_TOKEN_SEKAI: ${{ secrets.YT_REFRESH_TOKEN_SEKAI }}
+          YT_REFRESH_TOKEN_SUUJI: ${{ secrets.YT_REFRESH_TOKEN_SUUJI }}
+          GOOGLE_CLIENT_ID__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_ID__ZATSUGAKU }}
+          GOOGLE_CLIENT_SECRET__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_SECRET__ZATSUGAKU }}
+          GOOGLE_CLIENT_ID__SEKAI: ${{ secrets.GOOGLE_CLIENT_ID__SEKAI }}
+          GOOGLE_CLIENT_SECRET__SEKAI: ${{ secrets.GOOGLE_CLIENT_SECRET__SEKAI }}
+          GOOGLE_CLIENT_ID__SUUJI: ${{ secrets.GOOGLE_CLIENT_ID__SUUJI }}
+          GOOGLE_CLIENT_SECRET__SUUJI: ${{ secrets.GOOGLE_CLIENT_SECRET__SUUJI }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python -m vpost health --failed "${FAILED:-0}" > health.txt; cat health.txt
+
+      - name: 課題を立てる・閉じる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="【要確認】自動運転に問題があります"
+          num=$(gh issue list --state open --search "in:title 自動運転に問題" --json number --jq '.[0].number // empty')
+          if grep -q "^- " health.txt; then
+            body="$(cat health.txt)
+
+見つけた時刻: $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') (日本時間)
+直し方は、チャットで私(Kiro)に聞いてください。"
+            if [ -z "$num" ]; then
+              gh issue create --title "$title" --body "$body"
+            else
+              gh issue comment "$num" --body "$body"
+            fi
+          elif [ -n "$num" ]; then
+            gh issue comment "$num" --body "直りました。"
+            gh issue close "$num"
+          fi

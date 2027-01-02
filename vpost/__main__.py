@@ -341,6 +341,12 @@ def cmd_open_slot(a):
     print("yes" if planner.open_slots(ch) else "no")
 
 
+def cmd_health(a):
+    """自動運転の健康診断。問題の一覧を出す(課題を立てるのはワークフロー側)。"""
+    from . import health
+    print(health.render(health.run(failed_recent=a.failed, with_claude=not a.no_claude)))
+
+
 def cmd_weekly(a):
     """1週間の反応を見て、次の週の台本と話題の選び方を調整する。"""
     ch = daily.load_channel(a.channel)
@@ -409,6 +415,8 @@ def main(argv=None):
     s = sub.add_parser("produce"); s.add_argument("channel"); s.add_argument("--dry", action="store_true"); s.add_argument("--slot", default="")
     s.set_defaults(f=cmd_produce)
     s = sub.add_parser("open-slot"); s.add_argument("channel"); s.set_defaults(f=cmd_open_slot)
+    s = sub.add_parser("health"); s.add_argument("--failed", type=int, default=0); s.add_argument("--no-claude", action="store_true")
+    s.set_defaults(f=cmd_health)
     s = sub.add_parser("episode"); s.add_argument("channel"); s.add_argument("--format", choices=["long", "short"], default="long")
     s.add_argument("--topic"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_episode)
     s = sub.add_parser("brand"); s.add_argument("channel"); s.set_defaults(f=cmd_brand)
