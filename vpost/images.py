@@ -21,6 +21,7 @@ UA = "vpost/1.0 (personal video project; contact: owner)"
 OK_LICENSE = re.compile(r"^(CC BY \d|CC BY-?\d|CC0|Public domain|PD\b)", re.I)
 BAD_LICENSE = re.compile(r"(SA|ND|NC)", re.I)
 MIN_WIDTH = 700
+WATERMARK = re.compile(r"500px|watermark|shutterstock|istock|alamy|getty ?images|dreamstime|depositphotos", re.I)
 
 
 def _get(url: str, timeout: int = 30) -> bytes:
@@ -68,7 +69,7 @@ def credit_text(artist: str, lic: str) -> str:
 def _info(titles: list) -> list:
     """タイトルの束(10件まで)から、許諾の合う画像だけを返す。"""
     params = {"action": "query", "format": "json", "titles": "|".join(titles), "prop": "imageinfo",
-              "iiprop": "url|size|mime|extmetadata", "iiurlwidth": "1080"}
+              "iiprop": "url|size|mime|extmetadata", "iiurlwidth": "1600"}
     data = _json(API + "?" + urllib.parse.urlencode(params))
     out = []
     for p in (data.get("query", {}).get("pages", {}) or {}).values():
@@ -78,6 +79,9 @@ def _info(titles: list) -> list:
         if not license_ok(lic) or ii.get("mime") not in ("image/jpeg", "image/png"):
             continue
         if ii.get("width", 0) < MIN_WIDTH or not ii.get("thumburl"):
+            continue
+        meta = " ".join(_strip(md.get(k, {}).get("value", "")) for k in ("Credit", "ImageDescription", "Artist", "Categories", "Copyrighted"))
+        if WATERMARK.search(meta):   # 透かしの入った写真は使わない(例: 500px)
             continue
         out.append({"title": p.get("title", ""), "url": ii["thumburl"], "license": lic,
                     "credit": credit_text(md.get("Artist", {}).get("value", ""), lic)})

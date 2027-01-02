@@ -289,7 +289,17 @@ def cmd_long(a):
     print("題名:", ep["title"], "/ 切り口:", ep.get("angle"), "/ 型:", ep["structure"])
     audio, notes = readcheck.review_and_fix(ep["scenes"], j / "audio", ch.get("model", "sonnet"))
     imgs = build_backgrounds(ep["scenes"], j / "images", "", ep.get("person_en", ""))
-    print(f"背景画像: {sum(1 for x in imgs if x)}/{len(imgs)} 場面")
+    seen, cards = set(), 0
+    for i, s in enumerate(ep["scenes"]):   # 同じ写真は2回使わない。足りない場面は、見出しカード(文字のデザイン)にする
+        im = imgs[i]
+        if im and im["file"] not in seen:
+            seen.add(im["file"])
+            continue
+        imgs[i] = None
+        key = str(s.get("key") or s["text"][:14]).strip()[:18]
+        s["chart"] = {"type": "card", "title": ep["title"], "unit": "", "source": "", "big": {"value": key, "label": ""}}
+        cards += 1
+    print(f"背景画像: {len(imgs) - cards}/{len(imgs)} 場面(見出しカード {cards})")
     total = sum(x["seconds"] for x in audio)
     if not 150 <= total <= 720:
         notes.append(f"長さが {total:.0f} 秒です(目安 150〜720 秒)")

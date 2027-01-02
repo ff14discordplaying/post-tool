@@ -7,7 +7,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remoti
 export type Series = {name: string; name_en?: string; color: string; highlight?: boolean; points: [number, number][]; last: string};
 export type Bar = {name: string; name_en?: string; color: string; value: number; label: string; highlight?: boolean};
 export type ChartSpec = {
-  type: 'line' | 'bar' | 'number';
+  type: 'line' | 'bar' | 'number' | 'card';
   title: string;
   title_en?: string;
   unit: string;
@@ -122,6 +122,15 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; text_en?: str
         })}
       </svg>
     );
+  } else if (chart.type === 'card' && chart.big) {   // 写真のかわりの、見出しカード(文字だけのデザイン)
+    const slide = interpolate(frame, [0, 16], [40, 0], {extrapolateRight: 'clamp'});
+    body = (
+      <AbsoluteFill style={{justifyContent: 'center', padding: `0 ${(wide ? 160 : 90) * u}px ${(wide ? 120 : 200) * u}px`}}>
+        <div style={{width: 120 * u, height: 8 * u, background: ACCENT, marginBottom: 36 * u}} />
+        <div style={{color: INK, fontSize: (wide ? 120 : 96) * u, fontWeight: 900, fontFamily: SERIF, lineHeight: 1.2,
+          transform: `translateY(${slide * u}px)`, opacity: fade}}>{chart.big.value}</div>
+      </AbsoluteFill>
+    );
   } else if (chart.type === 'number' && chart.big) {
     body = (
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', paddingBottom: 120 * u}}>
@@ -157,7 +166,7 @@ export const ChartScene: React.FC<{chart: ChartSpec; text: string; text_en?: str
         </div>
       </div>
       <div style={{position: 'absolute', bottom: 64 * u, left: 70 * u, right: 70 * u, height: 1.5 * u, background: RULE}} />
-      <div style={{position: 'absolute', bottom: 22 * u, left: 70 * u, color: MUTE, fontSize: 22 * u, fontFamily: SANS}}>出典 / Source: {chart.source}</div>
+      {chart.source ? <div style={{position: 'absolute', bottom: 22 * u, left: 70 * u, color: MUTE, fontSize: 22 * u, fontFamily: SANS}}>出典 / Source: {chart.source}</div> : null}
     </AbsoluteFill>
   );
 };
