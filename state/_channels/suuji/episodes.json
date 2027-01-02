@@ -14,5 +14,13 @@
   "structure": "then_now",
   "format": "short",
   "job": "suuji-20270103short"
+ },
+ {
+  "date": "2027-01-03",
+  "topic": "co2",
+  "angle": "順位の入れ替わり",
+  "structure": "ranking",
+  "format": "long",
+  "job": "suuji-20270103long"
  }
 ]
