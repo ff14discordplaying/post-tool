@@ -1,17 +1,18 @@
-"""横動画のサムネイル(1280x720)を、コードで描く。題と、本物のデータのグラフだけ。"""
+"""横動画のサムネイル(1280x720)を、コードで描く。紙の色、明朝の題、朱の数字、本物のデータの線だけ。"""
 import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT = r"C:\Windows\Fonts\YuGothB.ttc"
-FALLBACK = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]
+SERIF = [r"C:\Windows\Fonts\yumindb.ttf", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"]
+SANS = [r"C:\Windows\Fonts\YuGothB.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"]
 W, H, SS = 1280, 720, 2
-NAVY, YELLOW, CYAN, WHITE = (11, 18, 32), (250, 204, 21), (34, 211, 238), (255, 255, 255)
+PAPER, INK, MUTE, RULE, ACCENT = (244, 240, 230), (27, 27, 27), (111, 107, 98), (217, 210, 193), (215, 38, 61)
+OTHERS = [(91, 122, 140), (163, 154, 127), (140, 106, 90), (110, 154, 154)]
 
 
-def _font(size: int):
-    for p in [FONT] + FALLBACK:
+def _font(paths, size: int):
+    for p in paths:
         if Path(p).exists():
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
@@ -29,10 +30,9 @@ def _wrap(d, text: str, font, max_w: int) -> list:
 
 
 def make(title: str, chart: dict, out: Path) -> Path:
-    img = Image.new("RGB", (W * SS, H * SS), NAVY)
-    d = ImageDraw.Draw(img, "RGBA")
-    # 右: 折れ線(本物のデータ)
-    cx0, cx1, cy0, cy1 = int(W * 0.56 * SS), int(W * 0.96 * SS), int(H * 0.16 * SS), int(H * 0.84 * SS)
+    img = Image.new("RGB", (W * SS, H * SS), PAPER)
+    d = ImageDraw.Draw(img)
+    cx0, cx1, cy0, cy1 = int(W * 0.56 * SS), int(W * 0.95 * SS), int(H * 0.16 * SS), int(H * 0.80 * SS)
     series = (chart or {}).get("series") or []
     if series:
         ys = [p[1] for s in series for p in s["points"]]
@@ -42,27 +42,32 @@ def make(title: str, chart: dict, out: Path) -> Path:
         Y = lambda y: cy1 - (y - y0) / (y1 - y0) * (cy1 - cy0)
         for i in range(5):
             gy = cy0 + i * (cy1 - cy0) / 4
-            d.line([(cx0, gy), (cx1, gy)], fill=(255, 255, 255, 25), width=2 * SS)
+            d.line([(cx0, gy), (cx1, gy)], fill=INK if i == 4 else RULE, width=(3 if i == 4 else 2) * SS)
+        oi = 0
         for s in sorted(series, key=lambda s: s.get("highlight", False)):
-            col = YELLOW if s.get("highlight") else tuple(int(s["color"][i:i + 2], 16) for i in (1, 3, 5))
+            if s.get("highlight"):
+                col, wd = ACCENT, 12
+            else:
+                col, wd = OTHERS[oi % len(OTHERS)], 6
+                oi += 1
             pts = [(X(x), Y(y)) for x, y in s["points"]]
-            d.line(pts, fill=col + (255,), width=(16 if s.get("highlight") else 8) * SS, joint="curve")
+            d.line(pts, fill=col, width=wd * SS, joint="curve")
             ex, ey = pts[-1]
-            r = (14 if s.get("highlight") else 8) * SS
-            d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=col + (255,))
-    # 左: 題(目立つ数字は黄色)
-    font = _font(92 * SS)
-    lines = _wrap(d, title, font, int(W * 0.50 * SS))[:4]
-    y = int(H * 0.5 * SS) - len(lines) * 55 * SS
+            r = wd * SS * 0.9
+            d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=col)
+    d.rectangle((int(W * 0.05 * SS), int(H * 0.09 * SS), int(W * 0.05 * SS) + 26 * SS, int(H * 0.09 * SS) + 26 * SS), fill=ACCENT)
+    d.text((int(W * 0.05 * SS) + 44 * SS, int(H * 0.085 * SS)), "数字の裏側", font=_font(SANS, 34 * SS), fill=MUTE)
+    font = _font(SERIF, 96 * SS)
+    lines = _wrap(d, title, font, int(W * 0.48 * SS))[:4]
+    y = int(H * 0.52 * SS) - len(lines) * 58 * SS
     for ln in lines:
         x = int(W * 0.05 * SS)
         for tok in re.split(r"(\d[\d,.]*)", ln):
             if not tok:
                 continue
-            col = YELLOW if re.fullmatch(r"\d[\d,.]*", tok) else WHITE
-            d.text((x, y), tok, font=font, fill=col, stroke_width=4 * SS, stroke_fill=(0, 0, 0))
+            col = ACCENT if re.fullmatch(r"\d[\d,.]*", tok) else INK
+            d.text((x, y), tok, font=font, fill=col)
             x += int(d.textlength(tok, font=font))
-        y += 112 * SS
-    d.text((int(W * 0.05 * SS), int(H * 0.91 * SS)), "数字の裏側", font=_font(34 * SS), fill=(148, 163, 184))
+        y += 118 * SS
     img.resize((W, H), Image.LANCZOS).save(out)
     return out

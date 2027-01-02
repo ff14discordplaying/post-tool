@@ -1,85 +1,91 @@
-"""「数字の裏側」のアイコンとバナーを、コードで描く(AI画像は使わない。すっきりした図の見た目にする)。
-バナーの線は、本物のデータ(世界銀行の出生率)で描く。
-使い方: python tools\\brand_flat.py <フォルダ>   -> icon_raw.png, banner_raw.png を作る(文字は brand_banner.py が重ねる)"""
+"""「数字の裏側」のアイコンとバナーを、コードで描く(AI画像は使わない)。
+見た目は「新聞・雑誌の図」: 生成り色の紙、墨の文字(明朝)、朱の1色、細い線。
+バナーの線は、本物のデータ(世界銀行の出生率)。
+使い方: python tools\\brand_flat.py <フォルダ>   -> banner_2560x1440.png, banner_preview.png, icon_800.png"""
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from vpost import dataset  # noqa: E402
 
-NAVY, NAVY2 = (11, 18, 32), (18, 30, 54)
-YELLOW, CYAN, GREY = (250, 204, 21), (34, 211, 238), (100, 116, 139)
-SS = 2   # 2倍の大きさで描いて縮める(ふちをなめらかに)
+PAPER, INK, MUTE, RULE, ACCENT = (244, 240, 230), (27, 27, 27), (111, 107, 98), (217, 210, 193), (215, 38, 61)
+OTHERS = [(91, 122, 140), (163, 154, 127)]
+SERIF = [r"C:\Windows\Fonts\yumindb.ttf", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"]
+SANS = [r"C:\Windows\Fonts\YuGothB.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"]
+SS = 2
 
 
-def gradient(w, h):
-    img = Image.new("RGB", (w, h), NAVY)
-    px = img.load()
-    for y in range(h):
-        t = y / h
-        c = tuple(int(NAVY[i] * (1 - t) + NAVY2[i] * t) for i in range(3))
-        for x in range(w):
-            px[x, y] = c
-    return img
+def font(paths, size):
+    for p in paths:
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
 
 
-def series_lines(w, h):
-    """本物の出生率(日本・韓国・アメリカ)を、バナーの下に線で描くための点。"""
+def real_lines():
     try:
         t = next(x for x in dataset.topics() if x["id"] == "fertility")
         d = dataset.fetch(t["indicator"], ["JPN", "KOR", "USA"], 1980, 2024)
         out = []
-        for c, col, wd in (("USA", GREY, 7), ("KOR", CYAN, 9), ("JPN", YELLOW, 15)):
+        for c, col, wd in (("USA", OTHERS[1], 4), ("KOR", OTHERS[0], 5), ("JPN", ACCENT, 9)):
             pts = sorted(d[c].items())
-            ys = [v for _, v in pts]
-            out.append((c, col, wd, [(i / (len(pts) - 1), v / 3.2) for i, (_, v) in enumerate(pts)], ys))
+            out.append((col, wd, [(i / (len(pts) - 1), v / 3.2) for i, (_, v) in enumerate(pts)]))
         return out
     except Exception:
-        import math
-        return [("JPN", YELLOW, 15, [(i / 44, 0.55 - 0.3 * i / 44 + 0.02 * math.sin(i)) for i in range(45)], [])]
+        return [(ACCENT, 9, [(i / 44, 0.55 - 0.3 * i / 44) for i in range(45)])]
 
 
-def banner(path: Path, w=2560, h=1440):
-    img = gradient(w * SS // 2, h * SS // 2)   # 描く場所(あとで w x h にする)
-    W, H = img.size
-    d = ImageDraw.Draw(img, "RGBA")
-    for i in range(1, 12):   # うすい方眼
-        d.line([(0, H * i / 12), (W, H * i / 12)], fill=(255, 255, 255, 14), width=2)
-    for i in range(1, 24):
-        d.line([(W * i / 24, 0), (W * i / 24, H)], fill=(255, 255, 255, 10), width=2)
-    base, top = H * 0.93, H * 0.52
-    for c, col, wd, pts, _ in series_lines(W, H):
-        xy = [(W * (0.02 + 0.96 * x), base - (base - top) * min(1.0, y) * 1.15) for x, y in pts]
-        d.line(xy, fill=col + (235,), width=wd * SS // 2, joint="curve")
+def banner(out: Path, w=2560, h=1440):
+    W, H = w * SS, h * SS
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    # 下に、本物のデータの細い線(全幅)
+    base, top = H * 0.92, H * 0.58
+    for i in range(0, 4):
+        y = base - (base - top) * i / 3
+        d.line([(0, y), (W, y)], fill=RULE, width=2 * SS)
+    for col, wd, pts in real_lines():
+        xy = [(W * (0.0 + 1.0 * x), base - (base - top) * min(1.0, y) * 1.12) for x, y in pts]
+        d.line(xy, fill=col, width=wd * SS, joint="curve")
         ex, ey = xy[-1]
-        r = wd * SS // 2 * 0.9
-        d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=col + (255,))
-    img.resize((w, h), Image.LANCZOS).convert("RGB").save(path)
+        r = wd * SS * 1.1
+        d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=col)
+    # 中央の安全な範囲(1546x423)に、題字
+    sx, sy = (W - 1546 * SS) // 2, (H - 423 * SS) // 2
+    d.rectangle((sx, sy + 30 * SS, sx + 22 * SS, sy + 52 * SS), fill=ACCENT)
+    d.text((sx + 40 * SS, sy + 22 * SS), "DATA  /  WORLD & JAPAN", font=font(SANS, 30 * SS), fill=MUTE)
+    d.text((sx, sy + 70 * SS), "数字の裏側", font=font(SERIF, 205 * SS), fill=INK)
+    d.line([(sx, sy + 318 * SS), (sx + 1546 * SS, sy + 318 * SS)], fill=INK, width=3 * SS)
+    d.text((sx, sy + 340 * SS), "世界の公開データで読む、日本と世界", font=font(SANS, 54 * SS), fill=MUTE)
+    img = img.resize((w, h), Image.LANCZOS)
+    img.save(out / "banner_2560x1440.png")
+    img.resize((1280, 720), Image.LANCZOS).save(out / "banner_preview.png")
 
 
-def icon(path: Path, s=1024):
+def icon(out: Path, s=800):
     big = s * SS
-    img = Image.new("RGB", (big, big), NAVY)
-    d = ImageDraw.Draw(img, "RGBA")
+    img = Image.new("RGB", (big, big), PAPER)
+    d = ImageDraw.Draw(img)
     c = big / 2
-    d.ellipse((c - big * 0.43, c - big * 0.43, c + big * 0.43, c + big * 0.43), outline=YELLOW + (255,), width=int(big * 0.028))
-    bars = [0.15, 0.24, 0.18, 0.33, 0.44]
-    bw, gap = big * 0.078, big * 0.034
-    x0 = c - (len(bars) * bw + (len(bars) - 1) * gap) / 2
-    for i, v in enumerate(bars):
-        x = x0 + i * (bw + gap)
-        y1 = c + big * 0.21
-        d.rounded_rectangle((x, y1 - big * v, x + bw, y1), radius=bw * 0.2, fill=(CYAN if i % 2 == 0 else YELLOW) + (255,))
-    d.line([(x0 + bw / 2 + i * (bw + gap), c + big * 0.21 - big * v - big * 0.05) for i, v in enumerate(bars)],
-           fill=(255, 255, 255, 230), width=int(big * 0.012), joint="curve")
-    img.resize((s, s), Image.LANCZOS).save(path)
+    # 朱の折れ線1本と、墨の基準線、終点の丸
+    d.line([(big * 0.22, c + big * 0.14), (big * 0.78, c + big * 0.14)], fill=INK, width=int(big * 0.012))
+    pts = [(0.14, 0.25), (0.30, 0.36), (0.44, 0.30), (0.60, 0.52), (0.74, 0.46), (0.86, 0.72)]
+    xy = [(big * x, big * 0.18 + big * 0.62 * (1 - y)) for x, y in pts]
+    xy = [(x, big - (y - big * 0.0)) if False else (x, y) for x, y in xy]
+    # 下がって上がる形ではなく、右肩上がりの1本線
+    xy = [(big * (0.24 + 0.52 * (x - 0.14) / 0.72), c + big * 0.14 - big * 0.40 * y) for x, y in [(0.14, 0.10), (0.30, 0.22), (0.44, 0.16), (0.60, 0.40), (0.74, 0.34), (0.86, 0.80)]]
+    d.line(xy, fill=ACCENT, width=int(big * 0.04), joint="curve")
+    ex, ey = xy[-1]
+    r = big * 0.045
+    d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=ACCENT)
+    img.resize((s, s), Image.LANCZOS).save(out / "icon_800.png")
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    banner(out / "banner_raw.png")
-    icon(out / "icon_raw.png")
+    banner(out)
+    icon(out)
     print("ok", out)
