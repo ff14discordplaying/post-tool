@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 import {ChartScene, ChartSpec} from './Chart';
 
@@ -27,7 +27,18 @@ const SceneView: React.FC<{scene: Scene; folder: string; title: string; brand: s
   }
   const zoom = interpolate(frame, [0, scene.frames], [1, 1.1], {extrapolateRight: 'clamp'});
   const fade = interpolate(frame, [0, 6], [0, 1], {extrapolateRight: 'clamp'});
-  const size = scene.text.length > 34 ? 70 : scene.text.length > 22 ? 82 : 96;
+  const {width: VW, height: VH} = useVideoConfig();
+  const wide = VW > VH;   // 横動画(1920x1080)では、字幕を下に置く
+  const size = wide ? (scene.text.length > 50 ? 50 : scene.text.length > 34 ? 58 : 68)
+    : (scene.text.length > 34 ? 70 : scene.text.length > 22 ? 82 : 96);
+  const titleStyle: React.CSSProperties = wide
+    ? {position: 'absolute', top: 40, left: 64, right: 64, textAlign: 'left', color: '#FACC15', fontSize: 40, fontWeight: 900, fontFamily: FONT, ...outline(8)}
+    : {position: 'absolute', top: 150, left: 60, right: 60, textAlign: 'center', color: '#FACC15', fontSize: 64, fontWeight: 900, fontFamily: FONT, ...outline(12)};
+  const textStyle: React.CSSProperties = wide
+    ? {position: 'absolute', bottom: 96, left: 120, right: 120, textAlign: 'center', color: '#FFFFFF', fontSize: size, fontWeight: 900,
+       lineHeight: 1.35, textWrap: 'balance' as any, fontFamily: FONT, opacity: fade, ...outline(10)}
+    : {position: 'absolute', top: '52%', left: 60, right: 60, textAlign: 'center', color: '#FFFFFF', fontSize: size, fontWeight: 900,
+       lineHeight: 1.35, textWrap: 'balance' as any, fontFamily: FONT, opacity: fade, ...outline(14)};
   return (
     <AbsoluteFill style={{backgroundColor: BG, overflow: 'hidden'}}>
       {scene.audio ? <Audio src={staticFile(`${folder}/${scene.audio}`)} /> : null}
@@ -37,15 +48,11 @@ const SceneView: React.FC<{scene: Scene; folder: string; title: string; brand: s
         </AbsoluteFill>
       ) : null}
       <AbsoluteFill style={{backgroundColor: 'rgba(0,0,0,0.38)'}} />
-      <div style={{position: 'absolute', top: 150, left: 60, right: 60, textAlign: 'center', color: '#FACC15',
-        fontSize: 64, fontWeight: 900, fontFamily: FONT, ...outline(12)}}>{title}</div>
-      <div style={{position: 'absolute', top: '52%', left: 60, right: 60, textAlign: 'center', color: '#FFFFFF',
-        fontSize: size, fontWeight: 900, lineHeight: 1.35, textWrap: 'balance' as any, fontFamily: FONT, opacity: fade, ...outline(14)}}>
-        {scene.text}
-      </div>
+      <div style={titleStyle}>{title}</div>
+      <div style={textStyle}>{scene.text}</div>
       {scene.credit ? (
-        <div style={{position: 'absolute', bottom: 70, left: 40, right: 40, textAlign: 'center', color: '#FFFFFF',
-          fontSize: 28, fontFamily: FONT, textShadow: '0 2px 8px #000, 0 0 4px #000'}}>{scene.credit}</div>
+        <div style={{position: 'absolute', bottom: wide ? 24 : 70, left: 40, right: 40, textAlign: 'center', color: '#FFFFFF',
+          fontSize: wide ? 22 : 28, fontFamily: FONT, textShadow: '0 2px 8px #000, 0 0 4px #000'}}>{scene.credit}</div>
       ) : null}
     </AbsoluteFill>
   );

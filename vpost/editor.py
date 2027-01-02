@@ -11,7 +11,7 @@ import json
 import re
 from datetime import date
 
-from . import dataset, script as sc, tuning
+from . import dataset, script as sc, trends, tuning
 
 STRUCTURES = {
     "question": "問いから始める型: 読者が思う『当たり前』を問いにして、データで確かめ、意外な点で終える",
@@ -195,7 +195,8 @@ def validate(ep: dict, nums: set, years: range, maxc: int, lo: int, hi: int) -> 
     return errs
 
 
-def write_episode(ch: dict, topic: dict, fmt: str, used: list, today: date, claude_fn=sc.call_claude, fetch=dataset.fetch) -> dict:
+def write_episode(ch: dict, topic: dict, fmt: str, used: list, today: date, claude_fn=sc.call_claude, fetch=dataset.fetch,
+                  draft_fn=sc.call_draft, trend_fn=None) -> dict:
     cfg = ch["formats"][fmt]
     lo, hi = cfg["scenes"]
     desc, maxc = FORMATS[fmt]
@@ -210,12 +211,12 @@ def write_episode(ch: dict, topic: dict, fmt: str, used: list, today: date, clau
     prompt = PROMPT.format(
         title=topic["title"], unit=topic["unit"], fmt_desc=desc.format(sec=sec, lo=lo, hi=hi), structure=STRUCTURES[struct],
         facts="\n".join("- " + f for f in facts), recent="、".join(u.get("angle", "") for u in used[-6:] if u.get("angle")) or "なし",
-        hints=tuning.hint_block(ch["id"]), ban="、".join(BAN), maxc=maxc, maxe=2 * maxc, style=STYLE,
+        hints=tuning.hint_block(ch["id"]) + trends.prompt_block((trend_fn or trends.snapshot)()), ban="、".join(BAN), maxc=maxc, maxe=2 * maxc, style=STYLE,
         countries="、".join(f"{c}={dataset.name(c)}" for c in cs), y0=years_all[0], y1=y_last)
     last_err = []
     for attempt in range(3):
         p = prompt if not last_err else prompt + "\n\n前回の問題(すべて直す):\n- " + "\n- ".join(last_err)
-        ep = sc.parse_json(claude_fn(p, ch.get("model", "sonnet")))
+        ep = sc.parse_json(draft_fn(p, ch.get("model", "sonnet")))   # 初稿(Gemini か Claude)
         scenes, probs = build_scenes(topic, data, ep.get("scenes", []))
         ep["scenes"] = scenes
         last_err = probs + validate(ep, nums, range(years_all[0], y_last + 1), maxc, lo, hi)

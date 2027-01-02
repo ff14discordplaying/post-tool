@@ -98,6 +98,19 @@ def call_claude(prompt: str, model: str = "sonnet") -> str:
     return r.stdout
 
 
+def call_draft(prompt: str, model: str = "sonnet") -> str:
+    """台本の初稿。Gemini が使えれば Gemini(無料の範囲)、だめなら Claude。検品と仕上げは、いつも Claude。"""
+    from . import gemini
+    if gemini.available() and not SECRET.search(prompt):
+        try:
+            text = gemini.generate(prompt)
+            if re.search(r"\{.*\}", text, re.S):
+                return text
+        except gemini.GeminiError as e:
+            print("(Gemini は使えませんでした。Claude で書きます:", e, ")")
+    return call_claude(prompt, model)
+
+
 def draft(idea: str, model: str = "sonnet") -> dict:
     prompt = PROMPT.format(idea=idea, lo=config.MIN_SCENES, hi=config.MAX_SCENES)
     return parse_json(call_claude(prompt, model))

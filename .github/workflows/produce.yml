@@ -13,6 +13,10 @@ on:
         type: choice
         options: ["", meigen, hakken, zatsugaku, sekai, suuji]
         default: ""
+      slot:
+        description: "作る枠の名前(空なら一番早い枠。例: long)"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # 記録(state/)の保存だけ
@@ -85,6 +89,9 @@ jobs:
           VPOST_CLOUD: "1"
           PYTHONIOENCODING: utf-8
           CH: ${{ matrix.channel }}
+          SLOT: ${{ github.event.inputs.slot }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_MEIGEN: ${{ secrets.YT_REFRESH_TOKEN_MEIGEN }}
@@ -99,7 +106,19 @@ jobs:
           GOOGLE_CLIENT_ID__SUUJI: ${{ secrets.GOOGLE_CLIENT_ID__SUUJI }}
           GOOGLE_CLIENT_SECRET__SUUJI: ${{ secrets.GOOGLE_CLIENT_SECRET__SUUJI }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: python -m vpost produce "$CH"
+        run: |
+          args=("$CH")
+          if [ -n "$SLOT" ]; then args+=(--slot "$SLOT"); fi
+          python -m vpost produce "${args[@]}"
+
+      - name: 出来を確認するため、動画を1日だけ預かる
+        if: always() && steps.gate.outputs.run == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ matrix.channel }}
+          path: data/**/video.mp4
+          retention-days: 1
+          if-no-files-found: ignore
 
       - name: 記録を保存する
         if: always() && steps.gate.outputs.run == 'yes'

@@ -29,6 +29,40 @@ def _wrap(d, text: str, font, max_w: int) -> list:
     return lines + ([cur] if cur else [])
 
 
+def make_photo(title: str, photo: Path, out: Path) -> Path:
+    """写真のサムネイル: 写真を全面に、左を暗くして、大きな題を載せる(写真がなければ紙の色)。"""
+    base = Image.new("RGB", (W * SS, H * SS), (27, 27, 27))
+    try:
+        im = Image.open(photo).convert("RGB")
+        r = max(W * SS / im.width, H * SS / im.height)
+        im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
+        x0, y0 = (im.width - W * SS) // 2, (im.height - H * SS) // 2
+        base = im.crop((x0, y0, x0 + W * SS, y0 + H * SS))
+    except Exception:
+        pass
+    shade = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for x in range(base.width):   # 左ほど暗く
+        a = int(215 * max(0.0, 1 - x / (base.width * 0.75)))
+        sd.line([(x, 0), (x, base.height)], fill=(0, 0, 0, a))
+    img = Image.alpha_composite(base.convert("RGBA"), shade)
+    d = ImageDraw.Draw(img)
+    font = _font(SANS, 92 * SS)
+    lines = _wrap(d, title, font, int(W * 0.62 * SS))[:4]
+    y = int(H * 0.5 * SS) - len(lines) * 56 * SS
+    for ln in lines:
+        x = int(W * 0.05 * SS)
+        for tok in re.split(r"(\d[\d,.]*)", ln):
+            if not tok:
+                continue
+            col = (250, 204, 21) if re.fullmatch(r"\d[\d,.]*", tok) else (255, 255, 255)
+            d.text((x, y), tok, font=font, fill=col, stroke_width=5 * SS, stroke_fill=(0, 0, 0))
+            x += int(d.textlength(tok, font=font))
+        y += 114 * SS
+    img.convert("RGB").resize((W, H), Image.LANCZOS).save(out)
+    return out
+
+
 def make(title: str, chart: dict, out: Path) -> Path:
     img = Image.new("RGB", (W * SS, H * SS), PAPER)
     d = ImageDraw.Draw(img)

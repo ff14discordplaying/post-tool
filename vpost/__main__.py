@@ -249,6 +249,68 @@ def cmd_episode(a):
         print("要確認:", n_)
 
 
+def cmd_long(a):
+    """ショート中心チャンネルの横動画(約4〜6分)を、台本から予約公開まで作る。"""
+    from . import longform
+    ch = daily.load_channel(a.channel)
+    cid = ch["id"]
+    today = slots.jst_today()
+    hist = daily.load_history(cid)
+    person = {"name": a.person, "field": "指定"} if a.person else daily.pick_person(ch, hist, today)
+    slot_key = getattr(a, "key", None) or slots.key_for("long", today)
+    at = getattr(a, "at", None)
+    publish_at = planner.utc_z(datetime.fromisoformat(at)) if at else None
+    jid = f"{cid}-{slot_key.replace('-', '')}"
+    j = job_dir(jid)
+    if (j / "post.json").exists():
+        sys.exit(f"作成済みです: {jid}")
+    print("横動画の主役:", person["name"])
+    if a.dry:
+        return
+    j.mkdir(parents=True, exist_ok=True)
+    p = _episodes_path(cid)
+    used = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    ep = longform.make_script(ch, person, [u for u in used if u.get("format") == "long"])
+    (j / "script.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("題名:", ep["title"], "/ 切り口:", ep.get("angle"), "/ 型:", ep["structure"])
+    audio, notes = readcheck.review_and_fix(ep["scenes"], j / "audio", ch.get("model", "sonnet"))
+    imgs = build_backgrounds(ep["scenes"], j / "images", "", ep.get("person_en", ""))
+    print(f"背景画像: {sum(1 for x in imgs if x)}/{len(imgs)} 場面")
+    total = sum(x["seconds"] for x in audio)
+    if not 150 <= total <= 720:
+        notes.append(f"長さが {total:.0f} 秒です(目安 150〜720 秒)")
+    out = j / "video.mp4"
+    rd.render(j, rd.build_props(ep, audio, imgs, bgm=ch.get("bgm"), wide=True, brand=ch["name"]), out)
+    posting.enqueue(j, ep, out, notes, [x["credit"] for x in imgs if x])
+    daily.save_history(cid, person, today, jid)
+    yt = dict(ch.get("youtube", {}))
+    yt["title_suffix"] = ""
+    d = posting.auto_publish(j, cid, yt, publish_at=publish_at) if yt.get("auto_publish") else {"status": "pending"}
+    if d["status"] in ("published", "scheduled"):
+        print("予約公開に入れました(" + str(at) + " に公開):" if publish_at else "公開しました:", d["url"])
+        tuning.record_video(cid, {"name": person["name"], "field": person.get("field", "")}, today, "long", ep["title"], d["youtube_id"])
+        slots.mark(cid, slot_key, d["youtube_id"])
+        used.append({"date": today.isoformat(), "topic": person["name"], "angle": ep.get("angle", ""), "structure": ep["structure"],
+                     "format": "long", "job": jid})
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(used[-200:], ensure_ascii=False, indent=1), encoding="utf-8")
+        try:   # 写真のサムネイル(失敗しても動画はそのまま)
+            from . import thumb, youtube
+            first = next((f for f in sorted((j / "images").glob("*.*"))), None)
+            youtube.set_thumbnail(cid, d["youtube_id"], thumb.make_photo(ep["title"], first, j / "thumb.png"))
+            print("サムネイルを付けました")
+        except Exception as e:
+            print("サムネイルは付けられませんでした:", str(e)[:120])
+    else:
+        print("公開せず保留:", d.get("hold_reason"))
+        for n_ in notes:
+            print("要確認:", n_)
+        if config.CLOUD:
+            shutil.rmtree(j, ignore_errors=True)
+            sys.exit("保留になったので、この枠は次の回でやり直します")
+    print(f"動画: {out}({total:.0f}秒)")
+
+
 def cmd_produce(a):
     """空いている一番早い枠の動画を作って、予約公開に入れる(作る時刻は自由。公開は枠の時刻ぴったり)。"""
     ch = daily.load_channel(a.channel)
@@ -256,12 +318,19 @@ def cmd_produce(a):
     if not opens:
         print("空いている枠はありません")
         return
+    if getattr(a, "slot", ""):   # 手で、作る枠の名前を指定できる(例: long)
+        opens = [o for o in opens if o[0] == a.slot]
+        if not opens:
+            print("その枠は、空いていません")
+            return
     name, key, dt = opens[0]
     print(f"枠: {key}(公開 {dt:%m/%d %H:%M})")
     ns = argparse.Namespace(channel=ch["id"], person=None, dry=a.dry, at=dt.isoformat(), key=key, slot="", topic=None, format="short")
     if ch.get("kind") == "editorial":
         ns.format = "long" if name.startswith("long") else "short"
         return cmd_episode(ns)
+    if name == "long":
+        return cmd_long(ns)
     ns.slot = "pm" if name == "pm" else ""
     return cmd_daily(ns)
 
@@ -337,7 +406,8 @@ def main(argv=None):
             s.add_argument("--force", action="store_true")
     s = sub.add_parser("yt-auth"); s.add_argument("channel"); s.set_defaults(f=cmd_yt_auth)
     s = sub.add_parser("weekly"); s.add_argument("channel"); s.set_defaults(f=cmd_weekly)
-    s = sub.add_parser("produce"); s.add_argument("channel"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_produce)
+    s = sub.add_parser("produce"); s.add_argument("channel"); s.add_argument("--dry", action="store_true"); s.add_argument("--slot", default="")
+    s.set_defaults(f=cmd_produce)
     s = sub.add_parser("open-slot"); s.add_argument("channel"); s.set_defaults(f=cmd_open_slot)
     s = sub.add_parser("episode"); s.add_argument("channel"); s.add_argument("--format", choices=["long", "short"], default="long")
     s.add_argument("--topic"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_episode)

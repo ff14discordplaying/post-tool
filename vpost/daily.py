@@ -144,7 +144,7 @@ def make_script(ch: dict, person: dict) -> tuple:
     prompt = template.format(theme=ch["theme"], name=person["name"], field=person["field"], title=title,
                            living_note=note, lo=lo, hi=hi, sec=(sec[0] + sec[1]) // 2) + hints
     model = ch.get("model", "sonnet")
-    data = sc.parse_json(sc.call_claude(prompt, model))
+    data = sc.parse_json(sc.call_draft(prompt, model))   # 初稿は Gemini(使えなければ Claude)。検品は Claude
     data = polish(data, model)   # 自然な日本語に直す。そのあと確認係が事実と読みを見る
     rv = {}
     for _ in range(3):  # 確認係の指摘を直して、最大2回やり直す
@@ -156,7 +156,7 @@ def make_script(ch: dict, person: dict) -> tuple:
         fix = (prompt + "\n\n前の台本:\n" + json.dumps(data, ensure_ascii=False)
                + "\n\n事実確認の指摘(すべて直して、同じ形式のJSONだけを返す):\n- "
                + "\n- ".join(rv.get("problems", [])))
-        data = sc.parse_json(sc.call_claude(fix, model))
+        data = sc.parse_json(sc.call_draft(fix, model))
     data["title"] = title   # 題名は設定どおりに固定
     if style:
         data["art_style"] = style   # AIが変えても、固定した絵柄に戻す
