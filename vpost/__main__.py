@@ -177,6 +177,62 @@ def cmd_daily(a):
     print("見てから: python -m vpost approve", jid)
 
 
+def _episodes_path(cid: str) -> Path:
+    return config.STATE_DIR / cid / "episodes.json"
+
+
+def cmd_episode(a):
+    """編集長チャンネルの1本(横動画 long / ショート short)を、企画から投稿まで作る。"""
+    from datetime import date
+    from . import dataset, editor
+    ch = daily.load_channel(a.channel)
+    fmt = a.format
+    today = date.today()
+    cid = ch["id"]
+    p = _episodes_path(cid)
+    used = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    topics = {t["id"]: t for t in dataset.topics()}
+    topic = topics[a.topic] if a.topic else editor.pick_topic(ch, used, today, tuning.weights(cid))
+    jid = f"{cid}-{today:%Y%m%d}-{fmt}"
+    n = 1
+    while (job_dir(jid) / "post.json").exists():
+        n += 1
+        jid = f"{cid}-{today:%Y%m%d}-{fmt}{n}"
+    print("今日のテーマ:", topic["title"], "/", fmt)
+    if a.dry:
+        return
+    j = job_dir(jid)
+    j.mkdir(parents=True, exist_ok=True)
+    ep = editor.write_episode(ch, topic, fmt, used, today)
+    (j / "script.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("題名:", ep["title"], "/ 切り口:", ep.get("angle"), "/ 型:", ep["structure"])
+    audio, notes = readcheck.review_and_fix(ep["scenes"], j / "audio", ch.get("model", "sonnet"))
+    (j / "script.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
+    total = sum(x["seconds"] for x in audio)
+    lo, hi = (40, 75) if fmt == "short" else (150, 600)
+    if not lo <= total <= hi:
+        notes.append(f"長さが {total:.0f} 秒です(目安 {lo}〜{hi} 秒)")
+    out = j / "video.mp4"
+    rd.render(j, rd.build_props(ep, audio, None, bgm=ch.get("bgm"), wide=ch["formats"][fmt]["wide"], brand=ch["name"]), out)
+    posting.enqueue(j, ep, out, notes, ep["credits"])
+    used.append({"date": today.isoformat(), "topic": topic["id"], "angle": ep.get("angle", ""), "structure": ep["structure"],
+                 "format": fmt, "job": jid})
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(used[-200:], ensure_ascii=False, indent=1), encoding="utf-8")
+    yt = dict(ch.get("youtube", {}))
+    yt["title_suffix"] = " #shorts" if fmt == "short" else ""
+    if yt.get("auto_publish"):
+        d = posting.auto_publish(j, cid, yt)
+        if d["status"] == "published":
+            print("公開しました:", d["url"])
+            tuning.record_video(cid, {"name": topic["title"], "field": topic.get("field", "")}, today, fmt, ep["title"], d["youtube_id"])
+        else:
+            print("公開せず保留:", d.get("hold_reason"))
+    print(f"動画: {out}({total:.0f}秒)")
+    for n_ in notes:
+        print("要確認:", n_)
+
+
 def cmd_weekly(a):
     """1週間の反応を見て、次の週の台本と話題の選び方を調整する。"""
     print(tuning.weekly(daily.load_channel(a.channel)))
@@ -237,6 +293,8 @@ def main(argv=None):
             s.add_argument("--force", action="store_true")
     s = sub.add_parser("yt-auth"); s.add_argument("channel"); s.set_defaults(f=cmd_yt_auth)
     s = sub.add_parser("weekly"); s.add_argument("channel"); s.set_defaults(f=cmd_weekly)
+    s = sub.add_parser("episode"); s.add_argument("channel"); s.add_argument("--format", choices=["long", "short"], default="long")
+    s.add_argument("--topic"); s.add_argument("--dry", action="store_true"); s.set_defaults(f=cmd_episode)
     s = sub.add_parser("brand"); s.add_argument("channel"); s.set_defaults(f=cmd_brand)
     s = sub.add_parser("publish"); s.add_argument("id"); s.add_argument("--force", action="store_true")
     s.set_defaults(f=cmd_publish)

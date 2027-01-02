@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [meigen, hakken, zatsugaku, sekai]
+        channel: [meigen, hakken, zatsugaku, sekai, suuji]
     concurrency:
       group: weekly-${{ matrix.channel }}
       cancel-in-progress: false
@@ -45,6 +45,7 @@ jobs:
           YT_REFRESH_TOKEN_HAKKEN: ${{ secrets.YT_REFRESH_TOKEN_HAKKEN }}
           YT_REFRESH_TOKEN_ZATSUGAKU: ${{ secrets.YT_REFRESH_TOKEN_ZATSUGAKU }}
           YT_REFRESH_TOKEN_SEKAI: ${{ secrets.YT_REFRESH_TOKEN_SEKAI }}
+          YT_REFRESH_TOKEN_SUUJI: ${{ secrets.YT_REFRESH_TOKEN_SUUJI }}
           GOOGLE_CLIENT_ID__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_ID__ZATSUGAKU }}
           GOOGLE_CLIENT_SECRET__ZATSUGAKU: ${{ secrets.GOOGLE_CLIENT_SECRET__ZATSUGAKU }}
           GOOGLE_CLIENT_ID__SEKAI: ${{ secrets.GOOGLE_CLIENT_ID__SEKAI }}

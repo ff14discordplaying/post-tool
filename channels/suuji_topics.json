@@ -1,0 +1,16 @@
+[
+  {"id": "fertility", "indicator": "SP.DYN.TFRT.IN", "title": "合計特殊出生率", "unit": "女性1人が生涯に産む子どもの数", "short_unit": "人", "decimals": 2, "field": "人口", "countries": ["JPN", "KOR", "USA", "FRA", "CHN", "IND"], "start": 1980},
+  {"id": "life_expect", "indicator": "SP.DYN.LE00.IN", "title": "平均寿命", "unit": "生まれた時の平均寿命(歳)", "short_unit": "歳", "decimals": 1, "field": "健康", "countries": ["JPN", "USA", "CHN", "IND", "DEU", "BRA"], "start": 1980},
+  {"id": "gdp_pc", "indicator": "NY.GDP.PCAP.CD", "title": "1人あたりGDP", "unit": "米ドル(その年の価格)", "short_unit": "ドル", "decimals": 0, "field": "経済", "countries": ["JPN", "USA", "DEU", "KOR", "CHN", "GBR"], "start": 1980},
+  {"id": "pop65", "indicator": "SP.POP.65UP.TO.ZS", "title": "65歳以上の人の割合", "unit": "人口にしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "人口", "countries": ["JPN", "ITA", "DEU", "KOR", "USA", "CHN"], "start": 1980},
+  {"id": "internet", "indicator": "IT.NET.USER.ZS", "title": "インターネットを使う人の割合", "unit": "人口にしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "技術", "countries": ["JPN", "USA", "CHN", "IND", "BRA", "NGA"], "start": 1995},
+  {"id": "co2", "indicator": "EN.GHG.CO2.PC.CE.AR5", "title": "1人あたりのCO2排出量", "unit": "1人あたり 二酸化炭素換算(トン)", "short_unit": "トン", "decimals": 1, "field": "環境", "countries": ["JPN", "USA", "CHN", "IND", "DEU", "KOR"], "start": 1990},
+  {"id": "health_spend", "indicator": "SH.XPD.CHEX.GD.ZS", "title": "医療にかけるお金", "unit": "GDPにしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "健康", "countries": ["JPN", "USA", "DEU", "GBR", "KOR", "FRA"], "start": 2000},
+  {"id": "edu_spend", "indicator": "SE.XPD.TOTL.GD.ZS", "title": "教育にかけるお金", "unit": "GDPにしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "教育", "countries": ["JPN", "USA", "DEU", "GBR", "KOR", "FRA"], "start": 2000},
+  {"id": "urban", "indicator": "SP.URB.TOTL.IN.ZS", "title": "都市に住む人の割合", "unit": "人口にしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "人口", "countries": ["JPN", "USA", "CHN", "IND", "BRA", "NGA"], "start": 1980},
+  {"id": "inflation", "indicator": "FP.CPI.TOTL.ZG", "title": "物価の上がり方", "unit": "前の年からの物価上昇率(%)", "short_unit": "%", "decimals": 1, "field": "経済", "countries": ["JPN", "USA", "DEU", "GBR", "KOR", "TUR"], "start": 1990},
+  {"id": "electricity", "indicator": "EG.USE.ELEC.KH.PC", "title": "1人あたりの電気の使用量", "unit": "キロワット時", "short_unit": "kWh", "decimals": 0, "field": "環境", "countries": ["JPN", "USA", "CHN", "IND", "DEU", "KOR"], "start": 1980},
+  {"id": "forest", "indicator": "AG.LND.FRST.ZS", "title": "国土にしめる森林の割合", "unit": "国土にしめる割合(%)", "short_unit": "%", "decimals": 1, "field": "環境", "countries": ["JPN", "USA", "CHN", "BRA", "IDN", "DEU"], "start": 1990},
+  {"id": "unemployment", "indicator": "SL.UEM.TOTL.ZS", "title": "失業率", "unit": "働きたい人のうち仕事がない人の割合(%)", "short_unit": "%", "decimals": 1, "field": "経済", "countries": ["JPN", "USA", "DEU", "KOR", "FRA", "ESP"], "start": 1995},
+  {"id": "r_and_d", "indicator": "GB.XPD.RSDV.GD.ZS", "title": "研究開発にかけるお金", "unit": "GDPにしめる割合(%)", "short_unit": "%", "decimals": 2, "field": "技術", "countries": ["JPN", "USA", "CHN", "KOR", "DEU", "GBR"], "start": 2000}
+]

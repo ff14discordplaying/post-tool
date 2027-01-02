@@ -105,10 +105,13 @@ def authorize(channel: str, open_browser=webbrowser.open, timeout: int = 300,
     srv = http.server.HTTPServer(("127.0.0.1", 0), H)  # このPCからしか入れない
     srv.timeout = timeout
     redirect = f"http://127.0.0.1:{srv.server_port}"
-    open_browser(AUTH_URL + "?" + urllib.parse.urlencode({
+    auth_url = AUTH_URL + "?" + urllib.parse.urlencode({
         "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": scope or SCOPE,
         "state": state, "code_challenge": challenge, "code_challenge_method": "S256",
-        "access_type": "offline", "prompt": "consent select_account"}))
+        "access_type": "offline", "prompt": "consent select_account"})
+    print("ブラウザが開かない・許可されない時は、次の住所を、いつも使っている Chrome にはりつけてください:")
+    print(auth_url)   # 秘密は入っていない(鍵そのものではなく、サインインの入口)
+    open_browser(auth_url)
     deadline = time.time() + timeout
     while "code" not in got and time.time() < deadline:
         srv.handle_request()
@@ -170,22 +173,36 @@ def _access_token(channel: str) -> str:
 def build_meta(post: dict, privacy: str = "public", tags: list = None, suffix: str = " #Shorts") -> dict:
     title = f"{post['title']}{suffix}"[:100]
     credits = "".join(f"\n- {c}" for c in dict.fromkeys(post.get("credits", [])))
-    desc = (f"{post['text']}\n\n{DISCLOSURE}"
+    desc = (f"{post['text']}\n\n{post.get('disclosure', DISCLOSURE)}"
             + (f"\n\n画像:{credits}" if credits else "") + f"\n\n{suffix.strip()}")
     if "<" in title or ">" in title or "<" in desc or ">" in desc:
         raise YouTubeError("題名や説明に < > は使えません")
     if privacy not in ("public", "unlisted", "private"):
         raise YouTubeError("privacy は public / unlisted / private のどれか")
-    return {"snippet": {"title": title, "description": desc[:4900], "tags": (tags or [])[:15],
+    meta = {"snippet": {"title": title, "description": desc[:4900], "tags": (tags or [])[:15],
                         "categoryId": "27"},  # 27 = 教育
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
+    if post.get("language"):   # 元の言葉を伝える(自動吹き替えの精度のため)
+        meta["snippet"]["defaultLanguage"] = post["language"]
+        meta["snippet"]["defaultAudioLanguage"] = post["language"]
+    loc = post.get("localizations") or {}
+    if loc:
+        meta["localizations"] = {}
+        for lang, v in loc.items():
+            t, d = str(v.get("title", ""))[:100], str(v.get("description", ""))[:4900]
+            if t and "<" not in t + d and ">" not in t + d:
+                meta["localizations"][lang] = {"title": t, "description": d}
+        if not meta["localizations"]:
+            meta.pop("localizations")
+    return meta
 
 
 def upload(channel: str, video: Path, meta: dict) -> str:
     """動画を上げて、動画IDを返す。"""
     token = _access_token(channel)
     size = video.stat().st_size
-    req = urllib.request.Request(UPLOAD_URL, data=json.dumps(meta).encode(), method="POST", headers={
+    url = UPLOAD_URL + (",localizations" if meta.get("localizations") else "")   # 英語の題名・説明つき
+    req = urllib.request.Request(url, data=json.dumps(meta).encode(), method="POST", headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
         "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
     try:

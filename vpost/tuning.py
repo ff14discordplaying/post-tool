@@ -165,8 +165,12 @@ def weekly(ch: dict, today: date = None, fetch=None, claude_fn=sc.call_claude) -
     rows = [r for r in rows if (r.get("views") or 0) >= 0]
     if len(rows) < MIN_VIDEOS:
         return f"{head}\n動画が {len(rows)} 本と少ないので、今週は調整を変えません(目安 {MIN_VIDEOS} 本以上)。\n"
-    pool = json.loads((config.ROOT / "channels" / ch["people"]).read_text(encoding="utf-8-sig"))
-    known = {p["field"] for p in pool if p.get("field")}
+    if ch.get("kind") == "editorial":
+        from . import dataset
+        known = {t["field"] for t in dataset.topics() if t.get("field")}
+    else:
+        pool = json.loads((config.ROOT / "channels" / ch["people"]).read_text(encoding="utf-8-sig"))
+        known = {p["field"] for p in pool if p.get("field")}
     r = analyze(ch, rows, known, claude_fn)
     save(cid, r["tuning"])
     top = sorted(rows, key=lambda x: -(x.get("views") or 0))[:3]

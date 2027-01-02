@@ -1,8 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 
-export type Scene = {text: string; audio: string; frames: number; image?: string; credit?: string};
-export type Props = {title: string; folder: string; scenes: Scene[]; bgm?: string};
+import {ChartScene, ChartSpec} from './Chart';
+
+export type Scene = {text: string; audio: string; frames: number; image?: string; credit?: string; chart?: ChartSpec};
+export type Props = {title: string; folder: string; scenes: Scene[]; bgm?: string; brand?: string};
 
 // 背景は画像(なければ濃い青)。文字は白+黒ふち。乱数や時刻は使わない(同じ絵が出る)。
 const BG = '#0F172A';
@@ -13,8 +15,16 @@ const outline = (px: number): React.CSSProperties => ({
   textShadow: '0 6px 18px rgba(0,0,0,0.6)',
 });
 
-const SceneView: React.FC<{scene: Scene; folder: string; title: string}> = ({scene, folder, title}) => {
+const SceneView: React.FC<{scene: Scene; folder: string; title: string; brand: string}> = ({scene, folder, title, brand}) => {
   const frame = useCurrentFrame();
+  if (scene.chart) {   // データの場面(グラフ・数字)。縦でも横でも描ける
+    return (
+      <AbsoluteFill>
+        {scene.audio ? <Audio src={staticFile(`${folder}/${scene.audio}`)} /> : null}
+        <ChartScene chart={scene.chart} text={scene.text} frames={scene.frames} brand={brand} />
+      </AbsoluteFill>
+    );
+  }
   const zoom = interpolate(frame, [0, scene.frames], [1, 1.1], {extrapolateRight: 'clamp'});
   const fade = interpolate(frame, [0, 6], [0, 1], {extrapolateRight: 'clamp'});
   const size = scene.text.length > 34 ? 70 : scene.text.length > 22 ? 82 : 96;
@@ -43,7 +53,7 @@ const SceneView: React.FC<{scene: Scene; folder: string; title: string}> = ({sce
 
 const BGM_VOLUME = 0.32; // 声より十分小さく(声は約 -16 LUFS、BGM は約 -26dBFS の曲に 0.32 をかける)
 
-export const Main: React.FC<Props> = ({scenes, folder, title, bgm}) => {
+export const Main: React.FC<Props> = ({scenes, folder, title, bgm, brand}) => {
   let start = 0;
   const total = scenes.reduce((n, s) => n + s.frames, 0);
   return (
@@ -60,7 +70,7 @@ export const Main: React.FC<Props> = ({scenes, folder, title, bgm}) => {
         start += s.frames;
         return (
           <Sequence key={i} from={from} durationInFrames={s.frames}>
-            <SceneView scene={s} folder={folder} title={title} />
+            <SceneView scene={s} folder={folder} title={title} brand={brand || ''} />
           </Sequence>
         );
       })}

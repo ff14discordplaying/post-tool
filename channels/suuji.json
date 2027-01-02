@@ -1,0 +1,21 @@
+{
+  "id": "suuji",
+  "name": "数字の裏側",
+  "kind": "editorial",
+  "theme": "世界の公開データから、ふしぎな事実を見つけて、自分の見方といっしょに伝える(日本と世界)",
+  "model": "sonnet",
+  "language": "ja",
+  "avoid_repeat_days": 90,
+  "formats": {
+    "long": {"scenes": [16, 22], "wide": true},
+    "short": {"scenes": [7, 9], "wide": false}
+  },
+  "bgm": "calm",
+  "youtube": {
+    "auto_publish": true,
+    "title_suffix": "",
+    "privacy": "public",
+    "tags": ["データ", "統計", "日本", "世界", "経済", "人口", "数字"],
+    "disclosure": "※制作にAIツールを使っています。数字は公開データから作っています。"
+  }
+}

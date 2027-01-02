@@ -34,6 +34,9 @@ def enqueue(job: Path, script: dict, video: Path, notes: list = None, credits: l
          "video": video.name, "classification": config.CLASSIFICATION,
          "created_at": _now(), "approved_at": None, "exported_at": None,
          "review_notes": notes or [], "credits": credits or []}
+    for k in ("language", "localizations", "disclosure"):   # 言語・英語の題名と説明・AI使用の一文
+        if script.get(k):
+            d[k] = script[k]
     write(job, d)
     return d
 
